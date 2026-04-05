@@ -1,7 +1,10 @@
 #ifndef S21_DECIMAL_H_
 #define S21_DECIMAL_H_
 
-extern struct s21_decimal;
+// Decimal struct
+typedef struct {
+  int bits[4];
+} s21_decimal;
 
 // Arithmetic operations
 extern int s21_add(s21_decimal value_1, s21_decimal value_2,
