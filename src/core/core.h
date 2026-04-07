@@ -63,10 +63,10 @@ extern int get_exp(s21_decimal *value);
  * @brief Set the exponent to the decimal value.
  *
  * @param[out] value Pointer to decimal to modify
- * @param[in] scale New exponent value; must be in range [0, @ref
+ * @param[in] exp New exponent value; must be in range [0, @ref
  * S21_MAX_EXPONENT]
  */
-extern void set_exp(s21_decimal *value, int scale);
+extern void set_exp(s21_decimal *value, int exp);
 
 // ==== STATE ====
 /**
