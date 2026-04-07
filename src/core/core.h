@@ -201,7 +201,7 @@ extern int big_to_decimal(s21_big_decimal *src, s21_decimal *dst);
  * @retval 0 Success
  * @retval 1 Overflow during scale alignment (result exceeds 96 bits)
  */
-extern int scale_align(s21_decimal *a, s21_decimal *b);
+extern int align_exp(s21_decimal *a, s21_decimal *b);
 
 /**
  * @brief Applies banker's rounding (round half to even) to a decimal.
