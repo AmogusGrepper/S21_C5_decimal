@@ -6,6 +6,7 @@ int get_sign(s21_decimal *value) {
   return sign;
 }
 
+// set sign
 void set_sign(s21_decimal *value, int sign) {
   value->bits[3] =
       ((unsigned int)sign << 31) | ((value->bits[3]) & 0x7fffffffu);
@@ -17,6 +18,7 @@ int get_exp(s21_decimal *value) {
   return exp;
 }
 
+// set exponent
 void set_exp(s21_decimal *value, int exp) {
   value->bits[3] = (exp << 16) | ((value->bits[3]) & 0x80000000);
 }
