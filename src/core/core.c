@@ -7,7 +7,8 @@ int get_sign(s21_decimal *value) {
 }
 
 void set_sign(s21_decimal *value, int sign) {
-  value->bits[3] = ((unsigned int)sign << 31) | ((value->bits[3]) & 0x7fffffff);
+  value->bits[3] =
+      ((unsigned int)sign << 31) | ((value->bits[3]) & 0x7fffffffu);
 }
 
 // exponent
@@ -60,10 +61,9 @@ static void add_one_to_mantissa(s21_decimal *value) {
 
 // bank round
 void bank_round(s21_decimal *value, int remainder) {
-  if (remainder < 5) {
-  } else if (remainder > 5) {
+  if (remainder > 5) {
     add_one_to_mantissa(value);
-  } else {
+  } else if (remainder == 5) {
     int last_digit = value->bits[0] % 10;
     if (last_digit % 2 == 1) {
       add_one_to_mantissa(value);
