@@ -69,7 +69,8 @@ int mantissa_mul10_n_times(s21_decimal *value, s21_decimal *result, int n) {
 int mantissa_div10(s21_decimal *value, s21_decimal *result) {
   uint64_t carry = 0;
   for (int i = 2; i >= 0; --i) {
-    uint64_t cur = (carry << BITS_IN_WORD) | ((uint64_t)(unsigned int)value->bits[i]);
+    uint64_t cur =
+        (carry << BITS_IN_WORD) | ((uint64_t)(unsigned int)value->bits[i]);
     result->bits[i] = (int)(cur / 10);
     carry = cur % 10;
   }
