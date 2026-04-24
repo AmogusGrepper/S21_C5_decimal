@@ -120,6 +120,15 @@ extern int mantissa_add(s21_decimal *a, s21_decimal *b, s21_decimal *result);
 extern int mantissa_sub(s21_decimal *a, s21_decimal *b, s21_decimal *result);
 
 /**
+ * @brief Divides the mantissa of @p value by 10 in place.
+ *
+ * @param[in]  value  Source decimal
+ * @param[out] result Result of value / 10
+ * @return Remainder (0–9) of the division
+ */
+extern int mantissa_div10(s21_decimal *value, s21_decimal *result);
+
+/**
  * @brief Multiplies the mantissa of @p value by 10.
  *
  * @param[in]  value  Source decimal
