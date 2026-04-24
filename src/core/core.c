@@ -23,6 +23,13 @@ void set_exp(s21_decimal *value, int exp) {
   value->bits[3] = (exp << 16) | ((value->bits[3]) & 0x80000000);
 }
 
+// mantisssa
+void set_mantisa(s21_decimal *value, int low, int middle, int high) {
+  value->bits[0] = low;
+  value->bits[1] = middle;
+  value->bits[2] = high;
+}
+
 // state
 int is_zero(s21_decimal *value) {
   return (value->bits[0] == 0 && value->bits[1] == 0 && value->bits[2] == 0);

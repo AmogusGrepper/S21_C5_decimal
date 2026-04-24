@@ -68,6 +68,9 @@ extern int get_exp(s21_decimal *value);
  */
 extern void set_exp(s21_decimal *value, int exp);
 
+// ==== MANTISSA ====
+extern void set_mantisa(s21_decimal* value, int low, int middle, int high);
+
 // ==== STATE ====
 /**
  * @brief Checks whether mantissa of decimal value is zero.
