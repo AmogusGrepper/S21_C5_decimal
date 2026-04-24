@@ -3,8 +3,9 @@
 
 // a < b
 int s21_is_less(s21_decimal a, s21_decimal b) {
-  if (is_zero(&a) && is_zero(&b))
+  if (is_zero(&a) && is_zero(&b)) {
     return 0;
+  }
 
   int sign_a = get_sign(&a);
   int sign_b = get_sign(&b);
@@ -25,16 +26,19 @@ int s21_is_less(s21_decimal a, s21_decimal b) {
 
 // a == b
 int s21_is_equal(s21_decimal a, s21_decimal b) {
-  if (is_zero(&a) && is_zero(&b))
+  if (is_zero(&a) && is_zero(&b)) {
     return 1;
+  }
 
-  if (get_sign(&a) != get_sign(&b))
+  if (get_sign(&a) != get_sign(&b)) {
     return 0;
+  }
 
   s21_decimal temp_a = a;
   s21_decimal temp_b = b;
-  if (align_exp(&temp_a, &temp_b) != 0)
+  if (align_exp(&temp_a, &temp_b) != 0) {
     return 0;
+  }
 
   return (mantissa_cmp(&temp_a, &temp_b) == 0);
 }
