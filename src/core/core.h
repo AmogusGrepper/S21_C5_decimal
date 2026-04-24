@@ -144,6 +144,14 @@ extern int mantissa_mul10_n_times(s21_decimal *value, s21_decimal *result,
 // ==== BIG MANTISSA OPS ====
 
 /**
+ * @brief Check if upper bits of big decimal are zero (no overflow).
+ * 
+ * @param[in] src Big decimal value
+ * @return 1 if no overflow, 0 otherwise
+ */
+int big_decimal_has_no_overflow(s21_big_decimal *src);
+
+/**
  * @brief Multiplies two decimals and stores the 256-bit result.
  *
  * Used internally before normalization. Ignores sign and scale.
@@ -186,6 +194,14 @@ extern int big_mantissa_div10(s21_big_decimal *value);
  * @retval 1 Overflow (high bits of src are non-zero)
  */
 extern int big_to_decimal(s21_big_decimal *src, s21_decimal *dst);
+
+/**
+ * @brief Converts a 96-bit s21_decimal to a 256-bit decimal.
+ *
+ * @param[in]  src Source 96-bit s21_decimal
+ * @param[out] dst Destination 256-bit s21_big_decimal
+ */
+extern void decimal_to_big(s21_decimal *src, s21_big_decimal *dst);
 
 // ==== COMPARE & ROUND ====
 

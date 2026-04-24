@@ -13,7 +13,7 @@ static void add_to_big(s21_big_decimal *result, uint64_t value, int shift) {
 }
 
 // helper -> big_to_decimal
-static int has_no_overflow(s21_big_decimal *src) {
+int big_decimal_has_no_overflow(s21_big_decimal *src) {
   return (src->bits[4] == 0 && src->bits[5] == 0 && src->bits[6] == 0 &&
           src->bits[7] == 0);
 }
@@ -52,11 +52,12 @@ int big_mantissa_div10(s21_big_decimal *value) {
 // big_decimal transfer to decimal
 int big_to_decimal(s21_big_decimal *src, s21_decimal *dst) {
   int last_remainder = 0;
-  int scale = 0;
-  for (scale = 0; scale < S21_MAX_SCALE && !has_no_overflow(src); scale++) {
+  int exp = 0;
+  for (exp = 0; exp < S21_MAX_SCALE && !big_decimal_has_no_overflow(src);
+       exp++) {
     last_remainder = big_mantissa_div10(src);
   }
-  if (!has_no_overflow(src))
+  if (!big_decimal_has_no_overflow(src))
     return 1;
 
   dst->bits[0] = src->bits[0];
@@ -64,6 +65,6 @@ int big_to_decimal(s21_big_decimal *src, s21_decimal *dst) {
   dst->bits[2] = src->bits[2];
   dst->bits[3] = 0;
   bank_round(dst, last_remainder);
-  set_exp(dst, scale);
+  set_exp(dst, exp);
   return 0;
 }
