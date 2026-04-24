@@ -48,7 +48,7 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
 
   // fractional digits
   int last_digit = 0;
-  while (!is_zero(&remainder) && result_exp < 28) {
+  while (!is_zero(&remainder) && result_exp < S21_MAX_SCALE) {
     int digit = next_digit(&remainder, &value_2);
     s21_decimal d = {0}, next = {0};
     d.bits[0] = digit;

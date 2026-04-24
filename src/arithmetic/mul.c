@@ -24,7 +24,7 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
   big_mantissa_mul(&value_1, &value_2, &big_result);
 
   int remainder = 0;
-  while (result_exp > 28 || !has_no_overflow(&big_result)) {
+  while (result_exp > S21_MAX_SCALE || !has_no_overflow(&big_result)) {
     remainder = big_mantissa_div10(&big_result);
     --result_exp;
     if (result_exp < 0) {
