@@ -4,10 +4,10 @@
 // round 2.5 -> 2 // 3.5 -> 4
 int s21_round(s21_decimal value, s21_decimal *result) {
   *result = value;
-  int scale = get_exp(&value);
+  int exp = get_exp(&value);
   int last_remainder = 0;
 
-  for (int i = 0; i < scale; i++) {
+  for (int i = 0; i < exp; i++) {
     last_remainder = mantissa_div10(result, result);
   }
   bank_round(result, last_remainder);
