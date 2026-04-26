@@ -1,9 +1,10 @@
-#include "../core/core.h"
-#include "../s21_decimal.h"
 #include <math.h>
 #include <stdio.h>
 
-int s21_from_int_to_decimal(int src, s21_decimal *dst) {
+#include "../core/core.h"
+#include "../s21_decimal.h"
+
+int s21_from_int_to_decimal(int src, s21_decimal* dst) {
   if (dst == NULL) {
     return 1;
   }
@@ -33,8 +34,8 @@ int s21_from_int_to_decimal(int src, s21_decimal *dst) {
   return 0;
 }
 
-static void parse_float_string(float abs_src, unsigned int *mantissa_val,
-                               int *scale) {
+static void
+parse_float_string(float abs_src, unsigned int* mantissa_val, int* scale) {
   char buf[64];
   snprintf(buf, sizeof(buf), "%.6e", (double)abs_src);
 
@@ -66,7 +67,7 @@ static void parse_float_string(float abs_src, unsigned int *mantissa_val,
   *scale = 6 - e;
 }
 
-static void reduce_scale_to_28(unsigned int *mantissa_val, int *scale) {
+static void reduce_scale_to_28(unsigned int* mantissa_val, int* scale) {
   int diff = *scale - 28;
   unsigned int divisor = 1;
   for (int j = 0; j < diff; j++) {
@@ -81,7 +82,7 @@ static void reduce_scale_to_28(unsigned int *mantissa_val, int *scale) {
   *scale = 28;
 }
 
-int s21_from_float_to_decimal(float src, s21_decimal *dst) {
+int s21_from_float_to_decimal(float src, s21_decimal* dst) {
   if (dst == NULL) {
     return 1;
   }
@@ -134,8 +135,11 @@ int s21_from_float_to_decimal(float src, s21_decimal *dst) {
   return 0;
 }
 
-int s21_from_decimal_to_int(s21_decimal src, int *dst) {
+int s21_from_decimal_to_int(s21_decimal src, int* dst) {
   if (dst == NULL) {
+    return 1;
+  }
+  if (!is_valid_decimal(&src)) {
     return 1;
   }
 
@@ -143,9 +147,7 @@ int s21_from_decimal_to_int(s21_decimal src, int *dst) {
   s21_decimal copy = src;
   int exp = get_exp(&copy);
   if (exp > 0) {
-    if (mantissa_div10_n_times(&copy, &copy, exp)) {
-      return 1;
-    }
+    mantissa_div10_n_times(&copy, &copy, exp);
   }
 
   // overflow check
@@ -168,8 +170,11 @@ int s21_from_decimal_to_int(s21_decimal src, int *dst) {
   return 0;
 }
 
-int s21_from_decimal_to_float(s21_decimal src, float *dst) {
+int s21_from_decimal_to_float(s21_decimal src, float* dst) {
   if (dst == NULL) {
+    return 1;
+  }
+  if (!is_valid_decimal(&src)) {
     return 1;
   }
 

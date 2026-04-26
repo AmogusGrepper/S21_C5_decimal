@@ -3,6 +3,9 @@
 
 // a < b
 int s21_is_less(s21_decimal a, s21_decimal b) {
+  if (!is_valid_decimal(&a) || !is_valid_decimal(&b)) {
+    return 0;
+  }
   if (is_zero(&a) && is_zero(&b)) {
     return 0;
   }
@@ -15,17 +18,26 @@ int s21_is_less(s21_decimal a, s21_decimal b) {
 
   s21_decimal temp_a = a;
   s21_decimal temp_b = b;
-  align_exp(&temp_a, &temp_b);
-  int cmp = mantissa_cmp(&temp_a, &temp_b);
-  if (sign_a == 0) {
-    return (cmp < 0);
-  } else {
-    return (cmp > 0);
+
+  if (align_exp(&temp_a, &temp_b) != 0) {
+    int scale_a = get_exp(&a), scale_b = get_exp(&b);
+    int a_is_bigger = (scale_a <= scale_b);
+    if (sign_a == 0) {
+      return a_is_bigger ? 0 : 1;
+    } else {
+      return a_is_bigger ? 1 : 0;
+    }
   }
+
+  int cmp = mantissa_cmp(&temp_a, &temp_b);
+  return (sign_a == 0) ? (cmp < 0) : (cmp > 0);
 }
 
 // a == b
 int s21_is_equal(s21_decimal a, s21_decimal b) {
+  if (!is_valid_decimal(&a) || !is_valid_decimal(&b)) {
+    return 0;
+  }
   if (is_zero(&a) && is_zero(&b)) {
     return 1;
   }

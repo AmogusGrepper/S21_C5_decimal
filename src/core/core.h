@@ -1,8 +1,10 @@
 #ifndef S21_DECIMAL_CORE_H_
 #define S21_DECIMAL_CORE_H_
 
-#include "../s21_decimal.h"
 #include <limits.h>
+#include <stdint.h>
+
+#include "../s21_decimal.h"
 
 /**
  * @file s21_decimal_core.h
@@ -30,6 +32,9 @@ typedef union {
   unsigned int bits; /**< Raw bit representation */
 } s21_float_bits;
 
+// ==== VALIDATE ====
+extern int is_valid_decimal(s21_decimal* value);
+
 // ==== SIGN ====
 
 /**
@@ -39,15 +44,15 @@ typedef union {
  * @retval S21_SIGN_POS (0) Value is positive
  * @retval S21_SIGN_NEG (1) Value is negative
  */
-extern int get_sign(s21_decimal *value);
+extern int get_sign(s21_decimal* value);
 
 /**
  * @brief Set the sign to the decimal value
  *
  * @param[out] value Pointer to decimal to modify
- * @param[in] sign Sign to set: @ref S21_SIGN_POS or @ref S21_SIGN_NEG
+ * @param[in]  sign Sign to set: @ref S21_SIGN_POS or @ref S21_SIGN_NEG
  */
-extern void set_sign(s21_decimal *value, int sign);
+extern void set_sign(s21_decimal* value, int sign);
 
 // ==== EXPONENT ====
 
@@ -55,21 +60,18 @@ extern void set_sign(s21_decimal *value, int sign);
  * @brief Return the exponent of the decimal value.
  *
  * @param[in] value Pointer to decimal
- * @return int Exponent in range [0, @ref S21_MAX_EXPONENT]
+ * @return int Exponent in range [0, @ref S21_MAX_SCALE]
  */
-extern int get_exp(s21_decimal *value);
+extern int get_exp(s21_decimal* value);
 
 /**
  * @brief Set the exponent to the decimal value.
  *
  * @param[out] value Pointer to decimal to modify
- * @param[in] exp New exponent value; must be in range [0, @ref
- * S21_MAX_EXPONENT]
+ * @param[in]  exp New exponent value; must be in range [0, @ref
+ * S21_MAX_SCALE]
  */
-extern void set_exp(s21_decimal *value, int exp);
-
-// ==== MANTISSA ====
-extern void set_mantisa(s21_decimal* value, int low, int middle, int high);
+extern void set_exp(s21_decimal* value, int exp);
 
 // ==== STATE ====
 /**
@@ -81,9 +83,21 @@ extern void set_mantisa(s21_decimal* value, int low, int middle, int high);
  * @retval 1 Mantissa is zero
  * @retval 0 Mantissa is non-zero
  */
-extern int is_zero(s21_decimal *value);
+extern int is_zero(s21_decimal* value);
 
 // ==== MANTISSA COMPARE & ARITHMETIC ====
+
+/**
+ * @brief Set the mantissa (low, middle, high 32-bit words) of a decimal value.
+ *
+ * Does not set sign or exponent, only the mantissa words.
+ *
+ * @param[out] value Pointer to decimal to modify
+ * @param[in]  low    Low 32 bits of mantissa
+ * @param[in]  middle Middle 32 bits of mantissa
+ * @param[in]  high   High 32 bits of mantissa
+ */
+extern void set_mantisa(s21_decimal* value, int low, int middle, int high);
 
 /**
  * @brief Compare mantissas of two decimals, ignoring sign and exponent
@@ -94,7 +108,7 @@ extern int is_zero(s21_decimal *value);
  * @retval 0 a == b
  * @retval 1 a > b
  */
-extern int mantissa_cmp(s21_decimal *a, s21_decimal *b);
+extern int mantissa_cmp(s21_decimal* a, s21_decimal* b);
 
 /**
  * @brief Adds mantissas of two decimal and store result.
@@ -107,7 +121,7 @@ extern int mantissa_cmp(s21_decimal *a, s21_decimal *b);
  * @param[out] result Destination for the sum
  * @return int Carry value: 0 if no overflow, positive - highest int carry
  */
-extern int mantissa_add(s21_decimal *a, s21_decimal *b, s21_decimal *result);
+extern int mantissa_add(s21_decimal* a, s21_decimal* b, s21_decimal* result);
 
 /**
  * @brief Subtracts mantissa of @p b from @p a and stores the result.
@@ -120,7 +134,7 @@ extern int mantissa_add(s21_decimal *a, s21_decimal *b, s21_decimal *result);
  * @retval 0 Success
  * @retval !=0 Underflow (a < b)
  */
-extern int mantissa_sub(s21_decimal *a, s21_decimal *b, s21_decimal *result);
+extern int mantissa_sub(s21_decimal* a, s21_decimal* b, s21_decimal* result);
 
 /**
  * @brief Divides the mantissa of @p value by 10 in place.
@@ -129,7 +143,21 @@ extern int mantissa_sub(s21_decimal *a, s21_decimal *b, s21_decimal *result);
  * @param[out] result Result of value / 10
  * @return Remainder (0–9) of the division
  */
-extern int mantissa_div10(s21_decimal *value, s21_decimal *result);
+extern int
+mantissa_div10(s21_decimal* value, s21_decimal* result, uint64_t initial_carry);
+
+/**
+ * @brief Divides the mantissa of @p value by 10^n in place.
+ *
+ * Performs the division n times in sequence.
+ *
+ * @param[in]  value  Source decimal
+ * @param[out] result Result of value / 10^n
+ * @param[in]  n      Exponent; must be >= 0
+ * @return Remainder (0–9) of the last division step
+ */
+extern int
+mantissa_div10_n_times(s21_decimal* value, s21_decimal* result, int n);
 
 /**
  * @brief Multiplies the mantissa of @p value by 10.
@@ -139,7 +167,7 @@ extern int mantissa_div10(s21_decimal *value, s21_decimal *result);
  * @retval 0 Success
  * @retval 1 Overflow
  */
-extern int mantissa_mul10(s21_decimal *value, s21_decimal *result);
+extern int mantissa_mul10(s21_decimal* value, s21_decimal* result);
 
 /**
  * @brief Multiplies the mantissa of @p value by 10^n.
@@ -150,18 +178,18 @@ extern int mantissa_mul10(s21_decimal *value, s21_decimal *result);
  * @retval 0 Success
  * @retval !=0 Overflow at some intermediate step
  */
-extern int mantissa_mul10_n_times(s21_decimal *value, s21_decimal *result,
-                                  int n);
+extern int
+mantissa_mul10_n_times(s21_decimal* value, s21_decimal* result, int n);
 
 // ==== BIG MANTISSA OPS ====
 
 /**
  * @brief Check if upper bits of big decimal are zero (no overflow).
- * 
+ *
  * @param[in] src Big decimal value
  * @return 1 if no overflow, 0 otherwise
  */
-int big_decimal_has_no_overflow(s21_big_decimal *src);
+extern int big_decimal_has_no_overflow(s21_big_decimal* src);
 
 /**
  * @brief Multiplies two decimals and stores the 256-bit result.
@@ -172,8 +200,8 @@ int big_decimal_has_no_overflow(s21_big_decimal *src);
  * @param[in]  b      Second operand
  * @param[out] result 256-bit product
  */
-extern void big_mantissa_mul(s21_decimal *a, s21_decimal *b,
-                             s21_big_decimal *result);
+extern void
+big_mantissa_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result);
 
 /**
  * @brief Divides a 256-bit decimal by a 96-bit decimal.
@@ -186,8 +214,8 @@ extern void big_mantissa_mul(s21_decimal *a, s21_decimal *b,
  * @retval 1 Division by zero
  * @retval 2 Quotient overflow (does not fit in 96 bits)
  */
-extern int big_mantissa_div(s21_big_decimal *a, s21_decimal *b,
-                            s21_decimal *result, s21_decimal *remainder);
+extern int big_mantissa_div(s21_big_decimal* a, s21_decimal* b,
+                            s21_decimal* result, s21_decimal* remainder);
 
 /**
  * @brief Divides a 256-bit decimal mantissa by 10 in place.
@@ -195,7 +223,7 @@ extern int big_mantissa_div(s21_big_decimal *a, s21_decimal *b,
  * @param[in,out] value Decimal to divide; modified in place
  * @return Remainder (0–9) of the division
  */
-extern int big_mantissa_div10(s21_big_decimal *value);
+extern int big_mantissa_div10(s21_big_decimal* value);
 
 /**
  * @brief Converts a 256-bit decimal to a 96-bit s21_decimal.
@@ -205,7 +233,7 @@ extern int big_mantissa_div10(s21_big_decimal *value);
  * @retval 0 Success
  * @retval 1 Overflow (high bits of src are non-zero)
  */
-extern int big_to_decimal(s21_big_decimal *src, s21_decimal *dst);
+extern int big_to_decimal(s21_big_decimal* src, s21_decimal* dst);
 
 /**
  * @brief Converts a 96-bit s21_decimal to a 256-bit decimal.
@@ -213,7 +241,28 @@ extern int big_to_decimal(s21_big_decimal *src, s21_decimal *dst);
  * @param[in]  src Source 96-bit s21_decimal
  * @param[out] dst Destination 256-bit s21_big_decimal
  */
-extern void decimal_to_big(s21_decimal *src, s21_big_decimal *dst);
+extern void decimal_to_big(s21_decimal* src, s21_big_decimal* dst);
+
+/**
+ * @brief Compare two 256-bit big decimals.
+ *
+ * @param[in] a First operand
+ * @param[in] b Second operand
+ * @retval -1 a < b
+ * @retval 0 a == b
+ * @retval 1 a > b
+ */
+extern int big_decimal_cmp(const s21_big_decimal* a, const s21_big_decimal* b);
+
+/**
+ * @brief Multiply a big decimal by 10^n in place.
+ *
+ * Intended for scaling mantissas during comparisons and normalization.
+ *
+ * @param[in,out] v Big decimal value
+ * @param[in] n Number of times to multiply by 10; must be >= 0
+ */
+// extern void big_decimal_mul10_n_times(s21_big_decimal *v, int n);
 
 // ==== COMPARE & ROUND ====
 
@@ -229,7 +278,7 @@ extern void decimal_to_big(s21_decimal *src, s21_big_decimal *dst);
  * @retval 0 Success
  * @retval 1 Overflow during scale alignment (result exceeds 96 bits)
  */
-extern int align_exp(s21_decimal *a, s21_decimal *b);
+extern int align_exp(s21_decimal* a, s21_decimal* b);
 
 /**
  * @brief Applies banker's rounding (round half to even) to a decimal.
@@ -239,6 +288,6 @@ extern int align_exp(s21_decimal *a, s21_decimal *b);
  * @param[in,out] value     Decimal to round; modified in place
  * @param[in]     remainder Last discarded digit (0–9)
  */
-extern void bank_round(s21_decimal *value, int remainder);
+extern void bank_round(s21_decimal* value, int remainder);
 
 #endif /* S21_DECIMAL_CORE_H_ */

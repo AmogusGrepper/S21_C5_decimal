@@ -1,42 +1,37 @@
 #include "core.h"
 
-// sign
-int get_sign(s21_decimal *value) {
+int is_valid_decimal(s21_decimal* value) {
+  if ((unsigned int)value->bits[3] & 0x7F00FFFFu) {
+    return 0;
+  }
+  int scale = ((unsigned int)value->bits[3] >> 16) & 0xFF;
+  return scale <= S21_MAX_SCALE;
+}
+
+int get_sign(s21_decimal* value) {
   int sign = ((value->bits[3]) >> 31 & 1);
   return sign;
 }
 
-// set sign
-void set_sign(s21_decimal *value, int sign) {
+void set_sign(s21_decimal* value, int sign) {
   value->bits[3] =
       ((unsigned int)sign << 31) | ((value->bits[3]) & 0x7fffffffu);
 }
 
-// exponent
-int get_exp(s21_decimal *value) {
+int get_exp(s21_decimal* value) {
   int exp = ((value->bits[3]) >> 16 & 0xFF);
   return exp;
 }
 
-// set exponent
-void set_exp(s21_decimal *value, int exp) {
+void set_exp(s21_decimal* value, int exp) {
   value->bits[3] = (exp << 16) | ((value->bits[3]) & 0x80000000);
 }
 
-// mantisssa
-void set_mantisa(s21_decimal *value, int low, int middle, int high) {
-  value->bits[0] = low;
-  value->bits[1] = middle;
-  value->bits[2] = high;
-}
-
-// state
-int is_zero(s21_decimal *value) {
+int is_zero(s21_decimal* value) {
   return (value->bits[0] == 0 && value->bits[1] == 0 && value->bits[2] == 0);
 }
 
-// compare and round
-int align_exp(s21_decimal *a, s21_decimal *b) {
+int align_exp(s21_decimal* a, s21_decimal* b) {
   int scale_a = get_exp(a);
   int scale_b = get_exp(b);
   int diff = scale_a - scale_b;
@@ -54,8 +49,7 @@ int align_exp(s21_decimal *a, s21_decimal *b) {
   return 0;
 }
 
-// bank round
-void bank_round(s21_decimal *value, int remainder) {
+void bank_round(s21_decimal* value, int remainder) {
   s21_decimal one = {0};
   one.bits[0] = 1;
   if (remainder > 5) {

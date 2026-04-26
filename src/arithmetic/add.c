@@ -1,7 +1,16 @@
+#include <stddef.h>
+
 #include "../core/core.h"
 #include "../s21_decimal.h"
 
-int s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
+int s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
+  if (result == NULL) {
+    return 1;
+  }
+  if (!is_valid_decimal(&value_1) || !is_valid_decimal(&value_2)) {
+    return 1;
+  }
+
   // zero check
   if (is_zero(&value_1)) {
     *result = value_2;
@@ -17,13 +26,13 @@ int s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
   s21_decimal copy_2 = value_2;
 
   if (align_exp(&copy_1, &copy_2)) {
-    s21_decimal *bigger =
+    s21_decimal* bigger =
         get_exp(&value_1) > get_exp(&value_2) ? &value_1 : &value_2;
-    s21_decimal *smaller =
+    s21_decimal* smaller =
         get_exp(&value_1) > get_exp(&value_2) ? &value_2 : &value_1;
 
     while (get_exp(bigger) != get_exp(smaller)) {
-      int remainder = mantissa_div10(bigger, bigger);
+      int remainder = mantissa_div10(bigger, bigger, 0);
       set_exp(bigger, get_exp(bigger) - 1);
       bank_round(bigger, remainder);
     }
@@ -40,9 +49,9 @@ int s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
   if (sign1 == sign2) {
     int overflow = mantissa_add(&value_1, &value_2, result);
     if (overflow) {
-      int remain = mantissa_div10(result, result);
-      ++exp;
-      if (exp > S21_MAX_SCALE) {
+      int remain = mantissa_div10(result, result, 1);
+      --exp;
+      if (exp < 0) {
         return sign1 == S21_SIGN_NEG ? 2 : 1;
       }
       bank_round(result, remain);

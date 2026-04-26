@@ -1,8 +1,17 @@
+#include <stddef.h>
+
 #include "../core/core.h"
 #include "../s21_decimal.h"
 #include "helpers.h"
 
-int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
+int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
+  if (result == NULL) {
+    return 1;
+  }
+  if (!is_valid_decimal(&value_1) || !is_valid_decimal(&value_2)) {
+    return 1;
+  }
+
   *result = (s21_decimal){0};
 
   // zero check
@@ -24,7 +33,8 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
   big_mantissa_mul(&value_1, &value_2, &big_result);
 
   int remainder = 0;
-  while (result_exp > S21_MAX_SCALE || !has_no_overflow(&big_result)) {
+  while (result_exp > S21_MAX_SCALE ||
+         !big_decimal_has_no_overflow(&big_result)) {
     remainder = big_mantissa_div10(&big_result);
     --result_exp;
     if (result_exp < 0) {
@@ -40,8 +50,9 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result) {
   // bank round
   int err =
       bank_round_with_scale_guard(result, &result_exp, remainder, result_sign);
-  if (err)
+  if (err) {
     return err;
+  }
   set_sign(result, result_sign);
   set_exp(result, result_exp);
 

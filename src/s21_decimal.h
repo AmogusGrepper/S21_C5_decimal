@@ -42,8 +42,8 @@ typedef struct {
  * @retval 1 Number too large or equal to infinity
  * @retval 2 Number too small or equal to negative infinity
  */
-extern int s21_add(s21_decimal value_1, s21_decimal value_2,
-                   s21_decimal *result);
+extern int
+s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
 
 /**
  * @brief Computes `value_1 - value_2`.
@@ -57,8 +57,8 @@ extern int s21_add(s21_decimal value_1, s21_decimal value_2,
  * @retval 1 Number too large or equal to infinity
  * @retval 2 Number too small or equal to negative infinity
  */
-extern int s21_sub(s21_decimal value_1, s21_decimal value_2,
-                   s21_decimal *result);
+extern int
+s21_sub(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
 
 /**
  * @brief Computes `value_1 * value_2`.
@@ -72,8 +72,8 @@ extern int s21_sub(s21_decimal value_1, s21_decimal value_2,
  * @retval 1 Number too large or equal to infinity
  * @retval 2 Number too small or equal to negative infinity
  */
-extern int s21_mul(s21_decimal value_1, s21_decimal value_2,
-                   s21_decimal *result);
+extern int
+s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
 
 /**
  * @brief Computes `value_1 / value_2`.
@@ -88,8 +88,22 @@ extern int s21_mul(s21_decimal value_1, s21_decimal value_2,
  * @retval 2 Number too small or equal to negative infinity
  * @retval 3 Division by zero
  */
-extern int s21_div(s21_decimal value_1, s21_decimal value_2,
-                   s21_decimal *result);
+extern int
+s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
+
+/**
+ * @brief Computes `value_1 mod value_2` (remainder after truncating division).
+ *
+ * @param[in]  value_1 Dividend
+ * @param[in]  value_2 Divisor
+ * @param[out] result  Remainder
+ * @retval 0 OK
+ * @retval 1 Calculation error
+ * @retval 2 Calculation error
+ * @retval 3 Division by zero
+ */
+extern int
+s21_mod(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
 
 // ==== COMPARISON OPERATORS ====
 
@@ -163,7 +177,7 @@ extern int s21_is_not_equal(s21_decimal a, s21_decimal b);
  * @retval 0 OK
  * @retval 1 Conversion error
  */
-extern int s21_from_int_to_decimal(int src, s21_decimal *dst);
+extern int s21_from_int_to_decimal(int src, s21_decimal* dst);
 
 /**
  * @brief Converts a `float` to s21_decimal.
@@ -177,7 +191,7 @@ extern int s21_from_int_to_decimal(int src, s21_decimal *dst);
  * @retval 1 Conversion error: value too small (0 < |src| < 1e-28),
  *           too large (|src| > 79228162514264337593543950335), or infinity
  */
-extern int s21_from_float_to_decimal(float src, s21_decimal *dst);
+extern int s21_from_float_to_decimal(float src, s21_decimal* dst);
 
 /**
  * @brief Converts an s21_decimal to `int`.
@@ -189,7 +203,7 @@ extern int s21_from_float_to_decimal(float src, s21_decimal *dst);
  * @retval 0 OK
  * @retval 1 Conversion error (value out of int range)
  */
-extern int s21_from_decimal_to_int(s21_decimal src, int *dst);
+extern int s21_from_decimal_to_int(s21_decimal src, int* dst);
 
 /**
  * @brief Converts an s21_decimal to `float`.
@@ -201,7 +215,7 @@ extern int s21_from_decimal_to_int(s21_decimal src, int *dst);
  * @retval 0 OK
  * @retval 1 Conversion error
  */
-extern int s21_from_decimal_to_float(s21_decimal src, float *dst);
+extern int s21_from_decimal_to_float(s21_decimal src, float* dst);
 
 // ==== OTHER FUNCTIONS ====
 
@@ -215,7 +229,7 @@ extern int s21_from_decimal_to_float(s21_decimal src, float *dst);
  * @retval 0 OK
  * @retval 1 Calculation error
  */
-extern int s21_floor(s21_decimal value, s21_decimal *result);
+extern int s21_floor(s21_decimal value, s21_decimal* result);
 
 /**
  * @brief Rounds @p value to the nearest integer (round half to even).
@@ -225,7 +239,7 @@ extern int s21_floor(s21_decimal value, s21_decimal *result);
  * @retval 0 OK
  * @retval 1 Calculation error
  */
-extern int s21_round(s21_decimal value, s21_decimal *result);
+extern int s21_round(s21_decimal value, s21_decimal* result);
 
 /**
  * @brief Truncates the fractional part of @p value toward zero.
@@ -237,7 +251,7 @@ extern int s21_round(s21_decimal value, s21_decimal *result);
  * @retval 0 OK
  * @retval 1 Calculation error
  */
-extern int s21_truncate(s21_decimal value, s21_decimal *result);
+extern int s21_truncate(s21_decimal value, s21_decimal* result);
 
 /**
  * @brief Returns @p value multiplied by -1.
@@ -247,6 +261,6 @@ extern int s21_truncate(s21_decimal value, s21_decimal *result);
  * @retval 0 OK
  * @retval 1 Calculation error
  */
-extern int s21_negate(s21_decimal value, s21_decimal *result);
+extern int s21_negate(s21_decimal value, s21_decimal* result);
 
 #endif /* S21_DECIMAL_H_ */

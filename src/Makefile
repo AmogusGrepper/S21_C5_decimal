@@ -1,99 +1,87 @@
-CC = gcc
-AR = ar
-RM = rm -rf
-
-CFLAGS = -Wall -Wextra -Werror -std=c11
-LDFLAGS =
+CC       = gcc
+AR       = ar rcs
+RM       = rm -rf
 FORMATER = clang-format
-LEAK_CHECKER = valgrind
-LEAK_CHECKER_FLAGS = --leak-check=full --show-leak-kinds=all --error-exitcode=1
 
-SRC_DIR = .
-TEST_DIR = ../tests
+CFLAGS      = -Wall -Wextra -Werror -std=c11 -O2 -g
+TEST_CFLAGS = $(filter-out -O2,$(CFLAGS)) -O0
+
+SANITIZE_FLAGS = -fsanitize=address -fsanitize=leak -fsanitize=undefined -fsanitize=unreachable
+ifdef SAN
+CFLAGS += $(SANITIZE_FLAGS)
+endif
+
+SRC_DIR   = .
+TEST_DIR  = ../tests/tests
 BUILD_DIR = ../build
-OBJ_DIR = $(BUILD_DIR)/obj
-BIN_DIR = $(BUILD_DIR)/bin
-REPORT_DIR = ../report
+TEST_BUILD_DIR = ../build/tests
 
-LIB_NAME = s21_decimal.a
-# TEST_SCAN_BIN = $(BIN_DIR)/test_scan
-# TEST_SPRINTF_BIN = $(BIN_DIR)/test_sprintf
-# TEST_GITHUB_BIN = $(BIN_DIR)/test_github
+LIB      = s21_decimal.a
 
-LIB_SRCS = $(shell find $(SRC_DIR) -type f -name '*.c' | sort)
+LIB_SRCS = $(shell find $(SRC_DIR) -name '*.c' | sort)
+LIB_OBJS = $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(LIB_SRCS))
 
-LIB_OBJS = $(patsubst %.c,$(OBJ_DIR)/%.o,$(LIB_SRCS))
+TEST_MAIN = $(TEST_DIR)/s21_decimal_test.c
+TEST_SRCS = $(filter-out $(TEST_MAIN), $(shell find $(TEST_DIR) -name '*.c' | sort))
+TEST_ALL_SRCS = $(TEST_MAIN) $(TEST_SRCS)
+TEST_OBJS = $(patsubst $(TEST_DIR)/%.c, $(TEST_BUILD_DIR)/%.o, $(TEST_ALL_SRCS))
 
-# TEST_SCAN_SRC = $(TEST_DIR)/sscanf/test_scan.c
-# TEST_SPRINTF_SRC = $(TEST_DIR)/sprintf/test_sprintf.c
-# TEST_GITHUB_SRCS = $(filter-out $(TEST_DIR)/github/s21_tests.c, \
-	$(shell find $(TEST_DIR)/github -type f -name '*.c' | sort))
-# TEST_GITHUB_MAIN = $(TEST_DIR)/github/s21_tests.c
+TEST_INC  = -I$(TEST_DIR) -I../tests
 
 UNAME := $(shell uname -s)
-ifeq ($(UNAME),Linux)
-	CHECK_LIBS = -lcheck -lm -lpthread -lrt -lsubunit
-else
-	CHECK_LIBS = -lcheck -lm -lpthread
+ifeq ($(UNAME), Linux)
+CHECK_LIBS = -lcheck -lm -lpthread -lrt -lsubunit
+endif
+ifeq ($(UNAME), Darwin)
+CHECK_LIBS = -lcheck -lm -lpthread
 endif
 
-ifeq ($(GCOV),1)
-	CFLAGS += -fprofile-arcs -ftest-coverage -O0
-	LDFLAGS += -fprofile-arcs -ftest-coverage
-endif
+LEAKER       = valgrind
+LEAKER_FLAGS = --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose
 
-.PHONY: all clean test gcov_report
+.PHONY: all clean rebuild test leaks gcov_report style format
 
-all: $(LIB_NAME)
+all: $(LIB)
 
-$(LIB_NAME): $(LIB_OBJS)
-	$(AR) rcs $@ $^
+$(LIB): $(LIB_OBJS)
+	$(AR) $@ $^
 
-$(OBJ_DIR)/%.o: %.c
+# Компиляция .o для библиотеки
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-test: # $(TEST_SCAN_BIN) $(TEST_SPRINTF_BIN) $(TEST_GITHUB_BIN)
-# 	$(TEST_SCAN_BIN)
-# 	$(TEST_SPRINTF_BIN)
-# 	$(TEST_GITHUB_BIN)
+# Компиляция .o для тестов
+$(TEST_BUILD_DIR)/%.o: $(TEST_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(TEST_CFLAGS) $(TEST_INC) -c $< -o $@
 
-# $(TEST_SCAN_BIN): $(TEST_SCAN_SRC) $(LIB_NAME)
-# 	@mkdir -p $(BIN_DIR)
-# 	$(CC) $(CFLAGS) $< $(LIB_NAME) -o $@ $(CHECK_LIBS) $(LDFLAGS)
+# Линковка и запуск тестов
+test: $(TEST_OBJS) $(LIB)
+	$(CC) $(TEST_CFLAGS) $^ -o test_check $(CHECK_LIBS)
+	./test_check
 
-# $(TEST_SPRINTF_BIN): $(TEST_SPRINTF_SRC) $(LIB_NAME)
-# 	@mkdir -p $(BIN_DIR)
-# 	$(CC) $(CFLAGS) $< $(LIB_NAME) -o $@ $(CHECK_LIBS) $(LDFLAGS)
-
-# $(TEST_GITHUB_BIN): $(TEST_GITHUB_MAIN) $(TEST_GITHUB_SRCS) $(LIB_NAME)
-# 	@mkdir -p $(BIN_DIR)
-# 	$(CC) $(CFLAGS) $(TEST_GITHUB_MAIN) $(TEST_GITHUB_SRCS) \
-# 		$(LIB_NAME) -o $@ $(CHECK_LIBS) $(LDFLAGS)
+leaks: $(TEST_OBJS) $(LIB)
+	$(CC) $(TEST_CFLAGS) $^ -o test_check $(CHECK_LIBS)
+	$(LEAKER) $(LEAKER_FLAGS) ./test_check || true
 
 gcov_report: clean
-	$(MAKE) GCOV=1 test
-	lcov --capture --directory $(OBJ_DIR) --output-file $(BUILD_DIR)/coverage.info
-	lcov --ignore-errors unused --remove $(BUILD_DIR)/coverage.info '/usr/*' '$(TEST_DIR)/*' --output-file $(BUILD_DIR)/coverage.filtered.info
-	genhtml $(BUILD_DIR)/coverage.filtered.info --output-directory $(REPORT_DIR)
+	$(CC) $(CFLAGS) $(TEST_INC) -fprofile-arcs -ftest-coverage \
+		$(LIB_SRCS) $(TEST_MAIN) $(TEST_SRCS) \
+		-o test_check $(CHECK_LIBS)
+	./test_check
+	lcov -t "s21_decimal" -o coverage.info -c -d .
+	lcov --remove coverage.info '/usr/*' '$(TEST_DIR)/*' -o coverage.info
+	genhtml -o report coverage.info
+	$(MAKE) clean
+
+rebuild: clean all
+
+clean:
+	$(RM) $(BUILD_DIR) $(LIB) test_check *.gc* coverage.info report
 
 style:
 	$(FORMATER) -n $(shell find $(SRC_DIR) $(TEST_DIR) -name '*.c' -o -name '*.h')
 
 format:
 	$(FORMATER) -i $(shell find $(SRC_DIR) $(TEST_DIR) -name '*.c' -o -name '*.h')
-
-leak_check: leak_check_all
-leak_check_all: # leak_check_scan leak_check_sprintf leak_check_github
-
-# leak_check_scan: $(TEST_SCAN_BIN)
-# 	$(LEAK_CHECKER) $(LEAK_CHECKER_FLAGS) $(BIN_DIR)/test_scan 2>&1 | grep "ERROR SUMMARY" || true
-
-# leak_check_sprintf: $(TEST_SPRINTF_BIN)
-# 	$(LEAK_CHECKER) $(LEAK_CHECKER_FLAGS) $(BIN_DIR)/test_sprintf 2>&1 | grep "ERROR SUMMARY" || true
-
-# leak_check_github: $(TEST_GITHUB_BIN)
-# 	$(LEAK_CHECKER) $(LEAK_CHECKER_FLAGS) $(BIN_DIR)/test_github 2>&1 | grep "ERROR SUMMARY" || true
-
-clean:
-	$(RM) $(BUILD_DIR) $(REPORT_DIR) $(LIB_NAME) *.gcno *.gcda *.info

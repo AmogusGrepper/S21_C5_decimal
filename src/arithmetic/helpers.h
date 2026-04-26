@@ -3,7 +3,9 @@
 
 #include "../s21_decimal.h"
 
-static inline int overflow_code(int sign) { return sign ? 2 : 1; }
+static inline int overflow_code(int sign) {
+  return sign ? 2 : 1;
+}
 
 /**
  * @brief Apply banker's rounding with a carry guard.
@@ -20,7 +22,7 @@ static inline int overflow_code(int sign) { return sign ? 2 : 1; }
  * @retval 1 Overflow for positive result
  * @retval 2 Overflow for negative result
  */
-int bank_round_with_scale_guard(s21_decimal *value, int *exp, int digit,
+int bank_round_with_scale_guard(s21_decimal* value, int* exp, int digit,
                                 int sign);
 
 #endif
