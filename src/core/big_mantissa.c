@@ -3,6 +3,10 @@
 #include "../s21_decimal.h"
 #include "core.h"
 
+// ========================
+// ==== STATIC HELPERS ====
+// ========================
+
 // helper -> big_mantissa_mul
 static void add_to_big(s21_big_decimal* result, uint64_t value, int shift) {
   uint64_t carry = value;
@@ -50,22 +54,43 @@ static void big_set_bit(s21_big_decimal* v, int idx) {
   v->bits[word] |= (1u << bit);
 }
 
-int big_decimal_cmp(const s21_big_decimal* a, const s21_big_decimal* b) {
-  for (int i = 7; i >= 0; --i) {
-    if (a->bits[i] > b->bits[i]) {
-      return 1;
-    }
-    if (a->bits[i] < b->bits[i]) {
-      return -1;
-    }
-  }
-  return 0;
-}
+// ==================
+// ==== CORE API ====
+// ==================
 
 // helper -> big_to_decimal
 int big_decimal_has_no_overflow(s21_big_decimal* src) {
   return (src->bits[3] == 0 && src->bits[4] == 0 && src->bits[5] == 0 &&
           src->bits[6] == 0 && src->bits[7] == 0);
+}
+
+int big_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
+  uint64_t carry = 0;
+  for (int i = 0; i < 8; ++i) {
+    uint64_t sum = carry + (uint64_t)(unsigned int)a->bits[i] +
+                   (uint64_t)(unsigned int)b->bits[i];
+    result->bits[i] = (int)(sum & 0xFFFFFFFF);
+    carry = sum >> BITS_IN_WORD;
+  }
+
+  return (int)carry;
+}
+
+int big_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
+  int borrow = 0;
+  for (int i = 0; i < 8; i++) {
+    int64_t diff = (int64_t)(unsigned int)a->bits[i] -
+                   (int64_t)(unsigned int)b->bits[i] - borrow;
+    if (diff < 0) {
+      diff += (int64_t)((uint64_t)1 << BITS_IN_WORD);
+      borrow = 1;
+    } else {
+      borrow = 0;
+    }
+    result->bits[i] = (int)(unsigned int)(diff & UINT32_MAX);
+  }
+
+  return borrow;
 }
 
 // Multiplies two decimals
@@ -80,6 +105,39 @@ void big_mantissa_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result) {
       add_to_big(result, mul, i + j);
     }
   }
+}
+
+int big_mantissa_mul10_sb(s21_decimal* src, s21_big_decimal* dst) {
+  uint64_t carry = 0;
+  for (int i = 0; i < 3; ++i) {
+    uint64_t cur = (uint64_t)(unsigned int)src->bits[i] * 10 + carry;
+    dst->bits[i] = (int)(cur & UINT32_MAX);
+    carry = cur >> BITS_IN_WORD;
+  }
+
+  return (int)carry;
+}
+
+int big_mantissa_mul10_bb(s21_big_decimal* src, s21_big_decimal* dst) {
+  uint64_t carry = 0;
+  for (int i = 0; i < 8; ++i) {
+    uint64_t cur = (uint64_t)(unsigned int)src->bits[i] * 10 + carry;
+    dst->bits[i] = (int)(cur & UINT32_MAX);
+    carry = cur >> BITS_IN_WORD;
+  }
+
+  return (int)carry;
+}
+
+int big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result, int n) {
+  *result = *value;
+  while (n--) {
+    int overflow = big_mantissa_mul10_bb(result, result);
+    if (overflow) {
+      return overflow;
+    }
+  }
+  return 0;
 }
 
 // Divides a big decimal mantissa by decimal mantissa
@@ -162,4 +220,16 @@ void decimal_to_big(s21_decimal* src, s21_big_decimal* dst) {
   dst->bits[0] = (unsigned int)src->bits[0];
   dst->bits[1] = (unsigned int)src->bits[1];
   dst->bits[2] = (unsigned int)src->bits[2];
+}
+
+int big_decimal_cmp(const s21_big_decimal* a, const s21_big_decimal* b) {
+  for (int i = 7; i >= 0; --i) {
+    if (a->bits[i] > b->bits[i]) {
+      return 1;
+    }
+    if (a->bits[i] < b->bits[i]) {
+      return -1;
+    }
+  }
+  return 0;
 }

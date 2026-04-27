@@ -32,10 +32,15 @@ typedef union {
   unsigned int bits; /**< Raw bit representation */
 } s21_float_bits;
 
+// ==================
 // ==== VALIDATE ====
+// ==================
+
 extern int is_valid_decimal(s21_decimal* value);
 
+// ==============
 // ==== SIGN ====
+// ==============
 
 /**
  * @brief Return the int sign from decimal value
@@ -54,7 +59,9 @@ extern int get_sign(s21_decimal* value);
  */
 extern void set_sign(s21_decimal* value, int sign);
 
+// ==================
 // ==== EXPONENT ====
+// ==================
 
 /**
  * @brief Return the exponent of the decimal value.
@@ -73,7 +80,10 @@ extern int get_exp(s21_decimal* value);
  */
 extern void set_exp(s21_decimal* value, int exp);
 
+// ===============
 // ==== STATE ====
+// ===============
+
 /**
  * @brief Checks whether mantissa of decimal value is zero.
  *
@@ -85,7 +95,9 @@ extern void set_exp(s21_decimal* value, int exp);
  */
 extern int is_zero(s21_decimal* value);
 
+// =======================================
 // ==== MANTISSA COMPARE & ARITHMETIC ====
+// =======================================
 
 /**
  * @brief Set the mantissa (low, middle, high 32-bit words) of a decimal value.
@@ -181,7 +193,9 @@ extern int mantissa_mul10(s21_decimal* value, s21_decimal* result);
 extern int
 mantissa_mul10_n_times(s21_decimal* value, s21_decimal* result, int n);
 
-// ==== BIG MANTISSA OPS ====
+// ==========================
+// ==== BIG DECIMAL OPS ====
+// ==========================
 
 /**
  * @brief Check if upper bits of big decimal are zero (no overflow).
@@ -190,6 +204,12 @@ mantissa_mul10_n_times(s21_decimal* value, s21_decimal* result, int n);
  * @return 1 if no overflow, 0 otherwise
  */
 extern int big_decimal_has_no_overflow(s21_big_decimal* src);
+
+extern int
+big_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
+
+extern int
+big_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
 
 /**
  * @brief Multiplies two decimals and stores the 256-bit result.
@@ -202,6 +222,20 @@ extern int big_decimal_has_no_overflow(s21_big_decimal* src);
  */
 extern void
 big_mantissa_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result);
+
+extern int big_mantissa_mul10_sb(s21_decimal* src, s21_big_decimal* dst);
+extern int big_mantissa_mul10_bb(s21_big_decimal* src, s21_big_decimal* dst);
+
+/**
+ * @brief Multiply a big decimal by 10^n in place.
+ *
+ * Intended for scaling mantissas during comparisons and normalization.
+ *
+ * @param[in,out] v Big decimal value
+ * @param[in] n Number of times to multiply by 10; must be >= 0
+ */
+extern int
+big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result, int n);
 
 /**
  * @brief Divides a 256-bit decimal by a 96-bit decimal.
@@ -254,17 +288,9 @@ extern void decimal_to_big(s21_decimal* src, s21_big_decimal* dst);
  */
 extern int big_decimal_cmp(const s21_big_decimal* a, const s21_big_decimal* b);
 
-/**
- * @brief Multiply a big decimal by 10^n in place.
- *
- * Intended for scaling mantissas during comparisons and normalization.
- *
- * @param[in,out] v Big decimal value
- * @param[in] n Number of times to multiply by 10; must be >= 0
- */
-// extern void big_decimal_mul10_n_times(s21_big_decimal *v, int n);
-
+// =========================
 // ==== COMPARE & ROUND ====
+// =========================
 
 /**
  * @brief Aligns scales of two decimals by multiplying the one with lesser
