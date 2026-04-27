@@ -2,6 +2,7 @@
 
 #include "../s21_decimal.h"
 #include "core.h"
+#include <stdio.h>
 
 void set_mantisa(s21_decimal* value, int low, int middle, int high) {
   value->bits[0] = low;
@@ -11,8 +12,8 @@ void set_mantisa(s21_decimal* value, int low, int middle, int high) {
 
 int mantissa_cmp(s21_decimal* a, s21_decimal* b) {
   for (int i = 2; i >= 0; --i) {
-    unsigned int wa = (unsigned int)a->bits[i];
-    unsigned int wb = (unsigned int)b->bits[i];
+    unsigned int wa = (unsigned int)(a->bits[i]);
+    unsigned int wb = (unsigned int)(b->bits[i]);
     if (wa > wb) {
       return 1;
     }

@@ -50,13 +50,13 @@ int align_exp(s21_decimal* a, s21_decimal* b) {
 }
 
 void bank_round(s21_decimal* value, int remainder) {
-  s21_decimal one = {0};
-  one.bits[0] = 1;
+  s21_decimal one = (s21_decimal){0};
+  set_mantisa(&one, 1, 0, 0);
   if (remainder > 5) {
     mantissa_add(value, &one, value);
   } else if (remainder == 5) {
-    int last_digit = value->bits[0] % 10;
-    if (last_digit % 2 == 1) {
+    int is_odd = (unsigned int)(value->bits[0]) & 1u;
+    if (is_odd == 1) {
       mantissa_add(value, &one, value);
     }
   }

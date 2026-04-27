@@ -23,15 +23,15 @@ int s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
 
   int sign1 = get_sign(&value_1);
   int sign2 = get_sign(&value_2);
-  
+
   // align using s21_decimal
   s21_decimal copy_1 = value_1;
   s21_decimal copy_2 = value_2;
   if (align_exp(&copy_1, &copy_2) == 0) {
-    int exp = get_exp(&value_1);
+    int exp = get_exp(&copy_1);
 
     if (sign1 == sign2) {
-      int overflow = mantissa_add(&value_1, &value_2, result);
+      int overflow = mantissa_add(&copy_1, &copy_2, result);
       if (overflow) {
         int remain = mantissa_div10(result, result, 1);
         --exp;
@@ -42,17 +42,18 @@ int s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
       }
       set_sign(result, sign1);
     } else {
-      int cmp = mantissa_cmp(&value_1, &value_2);
+      int cmp = mantissa_cmp(&copy_1, &copy_2);
       if (cmp >= 0) {
-        mantissa_sub(&value_1, &value_2, result);
+        mantissa_sub(&copy_1, &copy_2, result);
         set_sign(result, sign1);
       } else {
-        mantissa_sub(&value_2, &value_1, result);
+        mantissa_sub(&copy_2, &copy_1, result);
         set_sign(result, sign2);
       }
     }
 
     set_exp(result, exp);
+    return 0;
   }
 
   // ---- Fallback: align_exp не удался (один из операндов близок к MAX) ----
@@ -144,7 +145,5 @@ int s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
 
   set_sign(result, result_sign);
   set_exp(result, common);
-  return 0;
-
   return 0;
 }
