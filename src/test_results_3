@@ -1,3 +1,0 @@
-gcc -Wall -Wextra -Werror -std=c11 -g -O0 -I../tests/tests -I../tests -c ../tests/tests/s21_decimal_test.c -o ../build/tests/s21_decimal_test.o
-gcc -Wall -Wextra -Werror -std=c11 -g -O0 -I../tests/tests -I../tests -c ../tests/tests/arithmetic/test_add.c -o ../build/tests/arithmetic/test_add.o
-gcc -Wall -Wextra -Werror -std=c11 -g -O0 -I../tests/tests -I../tests -c ../tests/tests/arithmetic/test_div.c -o ../build/tests/arithmetic/test_div.o
