@@ -21,7 +21,7 @@ int s21_round(s21_decimal value, s21_decimal* result) {
 
   if (last_remainder >= 5) {
     s21_decimal one = (s21_decimal){0};
-    set_mantisa(&one, 1, 0, 0);
+    set_mantissa(&one, 1, 0, 0);
     set_sign(&one, get_sign(result));
     s21_add(*result, one, result);
   }

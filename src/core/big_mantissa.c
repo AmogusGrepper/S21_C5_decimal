@@ -7,9 +7,9 @@
 // ==== STATIC HELPERS ====
 // ========================
 
-// helper -> big_mantissa_mul
-static void add_to_big(s21_big_decimal* result, uint64_t value, int shift) {
-  uint64_t carry = value;
+// helper -> big_decimal_mul
+static void add_to_big(s21_big_decimal* result, uint64_t addend, int shift) {
+  uint64_t carry = addend;
   for (int i = shift; i < 8 && carry != 0; i++) {
     uint64_t sum = (uint64_t)(unsigned int)result->bits[i] + carry;
     result->bits[i] = (unsigned int)(sum & 0xFFFFFFFFu);
@@ -58,13 +58,13 @@ static void big_set_bit(s21_big_decimal* v, int idx) {
 // ==== CORE API ====
 // ==================
 
-// helper -> big_to_decimal
-int big_decimal_has_no_overflow(s21_big_decimal* src) {
-  return (src->bits[3] == 0 && src->bits[4] == 0 && src->bits[5] == 0 &&
-          src->bits[6] == 0 && src->bits[7] == 0);
+// helper -> big_decimal_to_decimal
+int big_decimal_has_no_overflow(s21_big_decimal* value) {
+  return (value->bits[3] == 0 && value->bits[4] == 0 && value->bits[5] == 0 &&
+          value->bits[6] == 0 && value->bits[7] == 0);
 }
 
-int big_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
+int big_decimal_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
   uint64_t carry = 0;
   for (int i = 0; i < 8; ++i) {
     uint64_t sum = carry + (uint64_t)(unsigned int)a->bits[i] +
@@ -76,7 +76,7 @@ int big_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
   return (int)carry;
 }
 
-int big_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
+int big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
   int borrow = 0;
   for (int i = 0; i < 8; i++) {
     int64_t diff = (int64_t)(unsigned int)a->bits[i] -
@@ -93,8 +93,8 @@ int big_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
   return borrow;
 }
 
-// Multiplies two decimals
-void big_mantissa_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result) {
+// multiplies two decimals into a 256-bit product
+void big_decimal_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result) {
   for (int i = 0; i < 8; i++) {
     result->bits[i] = 0;
   }
@@ -107,18 +107,7 @@ void big_mantissa_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result) {
   }
 }
 
-int big_mantissa_mul10_sb(s21_decimal* src, s21_big_decimal* dst) {
-  uint64_t carry = 0;
-  for (int i = 0; i < 3; ++i) {
-    uint64_t cur = (uint64_t)(unsigned int)src->bits[i] * 10 + carry;
-    dst->bits[i] = (int)(cur & UINT32_MAX);
-    carry = cur >> BITS_IN_WORD;
-  }
-
-  return (int)carry;
-}
-
-int big_mantissa_mul10_bb(s21_big_decimal* src, s21_big_decimal* dst) {
+int big_decimal_mul10(s21_big_decimal* src, s21_big_decimal* dst) {
   uint64_t carry = 0;
   for (int i = 0; i < 8; ++i) {
     uint64_t cur = (uint64_t)(unsigned int)src->bits[i] * 10 + carry;
@@ -129,10 +118,11 @@ int big_mantissa_mul10_bb(s21_big_decimal* src, s21_big_decimal* dst) {
   return (int)carry;
 }
 
-int big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result, int n) {
+int big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result,
+                              int n) {
   *result = *value;
   while (n--) {
-    int overflow = big_mantissa_mul10_bb(result, result);
+    int overflow = big_decimal_mul10(result, result);
     if (overflow) {
       return overflow;
     }
@@ -140,9 +130,9 @@ int big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result, i
   return 0;
 }
 
-// Divides a big decimal mantissa by decimal mantissa
-int big_mantissa_div(s21_big_decimal* a, s21_decimal* b, s21_decimal* result,
-                     s21_decimal* remainder) {
+// divides a 256-bit decimal by a 96-bit decimal
+int big_decimal_div(s21_big_decimal* a, s21_decimal* b, s21_decimal* result,
+                    s21_decimal* remainder) {
   if (is_zero(b)) {
     return 1;
   }
@@ -181,8 +171,8 @@ int big_mantissa_div(s21_big_decimal* a, s21_decimal* b, s21_decimal* result,
   return 0;
 }
 
-// Divides a big decimal mantissa by 10
-int big_mantissa_div10(s21_big_decimal* value) {
+// divides a 256-bit decimal by 10 in place
+int big_decimal_div10(s21_big_decimal* value) {
   uint64_t carry = 0;
   for (int i = 7; i >= 0; --i) {
     uint64_t cur =
@@ -194,13 +184,13 @@ int big_mantissa_div10(s21_big_decimal* value) {
   return (int)carry;
 }
 
-// big_decimal transfer to decimal
-int big_to_decimal(s21_big_decimal* src, s21_decimal* dst) {
+// reduces 256-bit value to 96 bits; applies banker's round on the last dropped digit
+int big_decimal_to_decimal(s21_big_decimal* src, s21_decimal* dst) {
   int last_remainder = 0;
   int exp = 0;
   for (exp = 0; exp < S21_MAX_SCALE && !big_decimal_has_no_overflow(src);
        exp++) {
-    last_remainder = big_mantissa_div10(src);
+    last_remainder = big_decimal_div10(src);
   }
   if (!big_decimal_has_no_overflow(src)) {
     return 1;
@@ -215,7 +205,7 @@ int big_to_decimal(s21_big_decimal* src, s21_decimal* dst) {
   return 0;
 }
 
-void decimal_to_big(s21_decimal* src, s21_big_decimal* dst) {
+void decimal_to_big_decimal(s21_decimal* src, s21_big_decimal* dst) {
   *dst = (s21_big_decimal){0};
   dst->bits[0] = (unsigned int)src->bits[0];
   dst->bits[1] = (unsigned int)src->bits[1];

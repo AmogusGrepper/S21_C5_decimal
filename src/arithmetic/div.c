@@ -4,32 +4,16 @@
 #include "../core/core.h"
 #include "../s21_decimal.h"
 #include "helpers.h"
-#include <stdio.h>
 
-// Умножает big_decimal на 10 на месте
-static void big_mul10(s21_big_decimal* v) {
-  uint64_t carry = 0;
-  for (int i = 0; i < 8; i++) {
-    uint64_t cur = (uint64_t)v->bits[i] * 10 + carry;
-    v->bits[i] = (unsigned int)(cur & 0xFFFFFFFFu);
-    carry = cur >> 32;
-  }
-}
-
-/**
- * @brief Вычисляет следующую дробную цифру частного.
- *
- * Умножает remainder на 10, делит на divisor, возвращает цифру (0-9)
- * и обновляет remainder. Возвращает -1 при переполнении mul10.
- */
+// extracts next fractional digit: remainder *= 10, returns digit (0-9) or -1 on overflow
 static int next_digit(s21_decimal* remainder, s21_decimal* divisor) {
   if (mantissa_mul10(remainder, remainder)) {
     return -1;
   }
   s21_decimal digit = {0}, new_rem = {0};
   s21_big_decimal big = {0};
-  decimal_to_big(remainder, &big);
-  big_mantissa_div(&big, divisor, &digit, &new_rem);
+  decimal_to_big_decimal(remainder, &big);
+  big_decimal_div(&big, divisor, &digit, &new_rem);
   *remainder = new_rem;
   remainder->bits[3] = 0;
   return (int)digit.bits[0];
@@ -53,44 +37,42 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
 
   int result_sign = get_sign(&value_1) ^ get_sign(&value_2);
 
-  // Изначальный масштаб результата = scale(value_1) - scale(value_2)
-  // Отражает тот факт: (A / 10^s1) / (B / 10^s2) = (A/B) * 10^(s2-s1)
+  // result_exp = scale(value_1) - scale(value_2)
+  // because (A/10^s1) / (B/10^s2) = (A/B) * 10^(s2-s1)
   int result_exp = get_exp(&value_1) - get_exp(&value_2);
 
-  // ---- Целочисленное деление через big_decimal ----
+  // ---- integer division via big_decimal ----
   s21_decimal remainder = {0};
   s21_big_decimal big_value_1 = {0};
-  decimal_to_big(&value_1, &big_value_1);
+  decimal_to_big_decimal(&value_1, &big_value_1);
 
-  // Если result_exp < 0, нам нужно домножить value_1 на 10^(-result_exp),
-  // чтобы компенсировать разницу масштабов. Делаем это в big_decimal,
-  // чтобы избежать переполнения 96-битной мантиссы (например MAX * 10).
-  // Пример: MAX(scale=0) / X(scale=1) → result_exp=-1 → умножаем big на 10.
+  // if result_exp < 0, pre-scale value_1 by 10^(-result_exp) in big_decimal
+  // to avoid 96-bit overflow (e.g. MAX * 10); example: MAX(scale=0) / X(scale=1)
   if (result_exp < 0) {
     for (int i = 0; i < -result_exp; i++) {
-      big_mul10(&big_value_1);
+      big_decimal_mul10(&big_value_1, &big_value_1);
     }
     result_exp = 0;
   }
 
-  // Целочисленное деление big_value_1 / value_2
-  if (big_mantissa_div(&big_value_1, &value_2, result, &remainder) == 2) {
+  // integer division big_value_1 / value_2
+  if (big_decimal_div(&big_value_1, &value_2, result, &remainder) == 2) {
     return overflow_code(result_sign);
   }
   remainder.bits[3] = 0;
 
-  // ---- Накопление дробных цифр ----
-  // Добираем дробные цифры пока есть остаток и не достигли лимита масштаба
+  // ---- accumulate fractional digits ----
+  // collect digits while remainder is non-zero and scale limit not reached
   int last_digit = 0;
   while (!is_zero(&remainder) && result_exp < S21_MAX_SCALE) {
     int digit = next_digit(&remainder, &value_2);
     s21_decimal d = {0}, next_r = {0};
     d.bits[0] = (digit < 0) ? 0 : digit;
 
-    // Пробуем добавить новую цифру: result = result * 10 + digit
+    // try to extend result: result = result * 10 + digit
     if (digit < 0 || mantissa_mul10(result, &next_r) ||
         mantissa_add(&next_r, &d, &next_r)) {
-      // Мантисса переполнилась — сохраняем эту цифру для округления
+      // mantissa full — save this digit for rounding
       last_digit = (digit < 0) ? 0 : digit;
       break;
     }
@@ -99,22 +81,19 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
     result_exp++;
   }
 
-  // Если вышли по лимиту масштаба, а не по переполнению мантиссы —
-  // берём ещё одну цифру для округления
+  // exited by scale limit (not overflow) — fetch one more digit for rounding
   if (last_digit == 0 && !is_zero(&remainder)) {
     int digit = next_digit(&remainder, &value_2);
     last_digit = (digit < 0) ? 0 : digit;
   }
 
-  // Sticky bit для деления:
-  // Если после извлечения last_digit остаток всё ещё ненулевой,
-  // значит дробная часть была строго > last_digit/10.
-  // При last_digit == 5 это означает > 0.5 — всегда округляем вверх.
+  // sticky bit: if remainder non-zero after extracting last_digit, the fraction
+  // was strictly > last_digit/10; when last_digit==5 that means > 0.5, always round up
   if (last_digit == 5 && !is_zero(&remainder)) {
     last_digit = 6;
   }
 
-  // ---- Bank round с защитой от переполнения ----
+  // ---- bank round with overflow guard ----
   int err =
       bank_round_with_scale_guard(result, &result_exp, last_digit, result_sign);
   if (err) {
@@ -137,7 +116,6 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
   if (counter > 0) {
     mantissa_div10_n_times(result, result, counter);
   }
-  printf("counter - %d\n", counter);
   result_exp -= counter;
 
   set_sign(result, result_sign);

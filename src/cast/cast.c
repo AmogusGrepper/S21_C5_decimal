@@ -26,7 +26,7 @@ int s21_from_int_to_decimal(int src, s21_decimal* dst) {
   } else {
     mantissa = (unsigned int)src;
   }
-  set_mantisa(dst, mantissa, 0, 0);
+  set_mantissa(dst, mantissa, 0, 0);
 
   // exp
   set_exp(dst, 0);
@@ -120,7 +120,7 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {
     reduce_scale_to_28(&mantissa_val, &scale);
   }
 
-  set_mantisa(dst, (int)mantissa_val, 0, 0);
+  set_mantissa(dst, (int)mantissa_val, 0, 0);
 
   // scale < 0: mantissa needs to grow by 10^(-scale)
   if (scale < 0) {

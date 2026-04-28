@@ -109,7 +109,7 @@ extern int is_zero(s21_decimal* value);
  * @param[in]  middle Middle 32 bits of mantissa
  * @param[in]  high   High 32 bits of mantissa
  */
-extern void set_mantisa(s21_decimal* value, int low, int middle, int high);
+extern void set_mantissa(s21_decimal* value, int low, int middle, int high);
 
 /**
  * @brief Compare mantissas of two decimals, ignoring sign and exponent
@@ -200,16 +200,16 @@ mantissa_mul10_n_times(s21_decimal* value, s21_decimal* result, int n);
 /**
  * @brief Check if upper bits of big decimal are zero (no overflow).
  *
- * @param[in] src Big decimal value
+ * @param[in] value Big decimal value
  * @return 1 if no overflow, 0 otherwise
  */
-extern int big_decimal_has_no_overflow(s21_big_decimal* src);
+extern int big_decimal_has_no_overflow(s21_big_decimal* value);
 
 extern int
-big_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
+big_decimal_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
 
 extern int
-big_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
+big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
 
 /**
  * @brief Multiplies two decimals and stores the 256-bit result.
@@ -221,10 +221,9 @@ big_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
  * @param[out] result 256-bit product
  */
 extern void
-big_mantissa_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result);
+big_decimal_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result);
 
-extern int big_mantissa_mul10_sb(s21_decimal* src, s21_big_decimal* dst);
-extern int big_mantissa_mul10_bb(s21_big_decimal* src, s21_big_decimal* dst);
+extern int big_decimal_mul10(s21_big_decimal* src, s21_big_decimal* dst);
 
 /**
  * @brief Multiply a big decimal by 10^n in place.
@@ -234,8 +233,8 @@ extern int big_mantissa_mul10_bb(s21_big_decimal* src, s21_big_decimal* dst);
  * @param[in,out] v Big decimal value
  * @param[in] n Number of times to multiply by 10; must be >= 0
  */
-extern int
-big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result, int n);
+extern int big_decimal_mul10_n_times(s21_big_decimal* value,
+                                     s21_big_decimal* result, int n);
 
 /**
  * @brief Divides a 256-bit decimal by a 96-bit decimal.
@@ -248,8 +247,8 @@ big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result, int n
  * @retval 1 Division by zero
  * @retval 2 Quotient overflow (does not fit in 96 bits)
  */
-extern int big_mantissa_div(s21_big_decimal* a, s21_decimal* b,
-                            s21_decimal* result, s21_decimal* remainder);
+extern int big_decimal_div(s21_big_decimal* a, s21_decimal* b,
+                           s21_decimal* result, s21_decimal* remainder);
 
 /**
  * @brief Divides a 256-bit decimal mantissa by 10 in place.
@@ -257,7 +256,7 @@ extern int big_mantissa_div(s21_big_decimal* a, s21_decimal* b,
  * @param[in,out] value Decimal to divide; modified in place
  * @return Remainder (0–9) of the division
  */
-extern int big_mantissa_div10(s21_big_decimal* value);
+extern int big_decimal_div10(s21_big_decimal* value);
 
 /**
  * @brief Converts a 256-bit decimal to a 96-bit s21_decimal.
@@ -267,7 +266,7 @@ extern int big_mantissa_div10(s21_big_decimal* value);
  * @retval 0 Success
  * @retval 1 Overflow (high bits of src are non-zero)
  */
-extern int big_to_decimal(s21_big_decimal* src, s21_decimal* dst);
+extern int big_decimal_to_decimal(s21_big_decimal* src, s21_decimal* dst);
 
 /**
  * @brief Converts a 96-bit s21_decimal to a 256-bit decimal.
@@ -275,7 +274,7 @@ extern int big_to_decimal(s21_big_decimal* src, s21_decimal* dst);
  * @param[in]  src Source 96-bit s21_decimal
  * @param[out] dst Destination 256-bit s21_big_decimal
  */
-extern void decimal_to_big(s21_decimal* src, s21_big_decimal* dst);
+extern void decimal_to_big_decimal(s21_decimal* src, s21_big_decimal* dst);
 
 /**
  * @brief Compare two 256-bit big decimals.

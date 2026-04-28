@@ -30,12 +30,12 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
   int result_exp = exp1 + exp2;
 
   s21_big_decimal big_result = {0};
-  big_mantissa_mul(&value_1, &value_2, &big_result);
+  big_decimal_mul(&value_1, &value_2, &big_result);
 
   int remainder = 0;
   while (result_exp > S21_MAX_SCALE ||
          !big_decimal_has_no_overflow(&big_result)) {
-    remainder = big_mantissa_div10(&big_result);
+    remainder = big_decimal_div10(&big_result);
     --result_exp;
     if (result_exp < 0) {
       return result_sign ? 2 : 1;
@@ -43,7 +43,7 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
   }
 
   // convert
-  if (big_to_decimal(&big_result, result)) {
+  if (big_decimal_to_decimal(&big_result, result)) {
     return overflow_code(result_sign);
   }
 

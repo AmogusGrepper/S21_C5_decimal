@@ -91,20 +91,6 @@ s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
 extern int
 s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
 
-/**
- * @brief Computes `value_1 mod value_2` (remainder after truncating division).
- *
- * @param[in]  value_1 Dividend
- * @param[in]  value_2 Divisor
- * @param[out] result  Remainder
- * @retval 0 OK
- * @retval 1 Calculation error
- * @retval 2 Calculation error
- * @retval 3 Division by zero
- */
-extern int
-s21_mod(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
-
 // ==== COMPARISON OPERATORS ====
 
 /**

@@ -3,7 +3,7 @@
 #include "../s21_decimal.h"
 #include "core.h"
 
-void set_mantisa(s21_decimal* value, int low, int middle, int high) {
+void set_mantissa(s21_decimal* value, int low, int middle, int high) {
   value->bits[0] = low;
   value->bits[1] = middle;
   value->bits[2] = high;

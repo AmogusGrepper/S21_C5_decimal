@@ -51,7 +51,7 @@ int align_exp(s21_decimal* a, s21_decimal* b) {
 
 void bank_round(s21_decimal* value, int remainder) {
   s21_decimal one = (s21_decimal){0};
-  set_mantisa(&one, 1, 0, 0);
+  set_mantissa(&one, 1, 0, 0);
   if (remainder > 5) {
     mantissa_add(value, &one, value);
   } else if (remainder == 5) {

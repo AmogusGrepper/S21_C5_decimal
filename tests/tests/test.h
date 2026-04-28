@@ -6,7 +6,7 @@
 #include "./../s21_decimal.h"
 #include "./_helpers/_debug.h"
 
-// Отображение отладочной информации в тестах
+// Enable per-test debug output
 // #define __DEBUG 1
 
 #define TEST_ARITHMETIC_OK 0
@@ -67,26 +67,6 @@ Suite* div_suite16(void);
 Suite* div_suite17(void);
 Suite* div_suite18(void);
 
-Suite* mod_suite0(void);
-Suite* mod_suite1(void);
-Suite* mod_suite2(void);
-Suite* mod_suite3(void);
-Suite* mod_suite4(void);
-Suite* mod_suite5(void);
-Suite* mod_suite6(void);
-Suite* mod_suite7(void);
-Suite* mod_suite8(void);
-Suite* mod_suite9(void);
-Suite* mod_suite10(void);
-Suite* mod_suite11(void);
-Suite* mod_suite12(void);
-Suite* mod_suite13(void);
-Suite* mod_suite14(void);
-Suite* mod_suite15(void);
-Suite* mod_suite16(void);
-Suite* mod_suite17(void);
-Suite* mod_suite18(void);
-
 void test_add(s21_decimal decimal1, s21_decimal decimal2, s21_decimal check);
 void test_add_fail(s21_decimal decimal1, s21_decimal decimal2, int check);
 void test_sub(s21_decimal decimal1, s21_decimal decimal2, s21_decimal check);
@@ -99,9 +79,6 @@ void test_div(s21_decimal decimal1, s21_decimal decimal2, s21_decimal check);
 void test_div_fail1(s21_decimal decimal1, s21_decimal decimal2, int code_check);
 void test_div_fail2(s21_decimal decimal1, s21_decimal decimal2,
                     s21_decimal decimal_check, int code_check);
-void test_mod(s21_decimal decimal1, s21_decimal decimal2, s21_decimal check);
-void test_mod_fail(s21_decimal decimal1, s21_decimal decimal2, int code_check);
-
 #define TEST_COMPARISON_FALSE 0
 #define TEST_COMPARISON_TRUE 1
 
@@ -297,7 +274,7 @@ Suite* debug3(void);
 
 void test_debug(s21_decimal decimal, char* check);
 
-// Количество случайных тестов одного типа
+// Number of random tests per type
 #define NUM_RANDOM_TEST 25
 
 int s21_random_int(int min, int max);
