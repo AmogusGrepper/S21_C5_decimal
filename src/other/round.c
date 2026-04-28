@@ -3,7 +3,6 @@
 #include "../core/core.h"
 #include "../s21_decimal.h"
 
-// round 2.5 -> 3 // 3.5 -> 4
 int s21_round(s21_decimal value, s21_decimal* result) {
   if (result == NULL || !is_valid_decimal(&value)) {
     return 1;

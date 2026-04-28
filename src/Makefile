@@ -66,14 +66,23 @@ leaks: $(TEST_OBJS) $(LIB)
 	$(LEAKER) $(LEAKER_FLAGS) ./test_check || true
 
 gcov_report: clean
-	$(CC) $(CFLAGS) $(TEST_INC) -fprofile-arcs -ftest-coverage \
+	$(CC) $(CFLAGS) $(TEST_INC) \
 		$(LIB_SRCS) $(TEST_MAIN) $(TEST_SRCS) \
 		-o test_check $(CHECK_LIBS)
 	./test_check
 	lcov -t "s21_decimal" -o coverage.info -c -d .
-	lcov --remove coverage.info '/usr/*' '$(TEST_DIR)/*' -o coverage.info
-	genhtml -o report coverage.info
+	genhtml -o report gcov_report.info
+	open report/index.html
 	$(MAKE) clean
+
+# gcov_report:
+#         $(MAKE) clean
+#         $(CC) $(CFLAGS) $(GCOV_FLAGS) $(SRCS) $(TEST_STRING_SRCS) $(TEST_SSCANF_SRCS) $(TEST_SPRINTF_SRCS) $(TEST_EXTRA_SRCS) $(TEST_COMMON_SRCS) -o test_all $(TEST_LIBS)
+#         ./test_all
+#         lcov -t "gcov_report" -o gcov_report.info -c -d .
+#         genhtml -o report gcov_report.info
+#         open report/index.html
+#         $(MAKE) clean
 
 rebuild: clean all
 

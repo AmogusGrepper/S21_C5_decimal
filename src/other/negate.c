@@ -3,7 +3,6 @@
 #include "../core/core.h"
 #include "../s21_decimal.h"
 
-// reverse sign -1 -> 1
 int s21_negate(s21_decimal value, s21_decimal* result) {
   if (result == NULL) {
     return 1;

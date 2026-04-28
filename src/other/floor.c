@@ -3,7 +3,6 @@
 #include "../core/core.h"
 #include "../s21_decimal.h"
 
-// rounding down -5.7 -> -6 //  5.7 -> 5
 int s21_floor(s21_decimal value, s21_decimal* result) {
   if (result == NULL) {
     return 1;

@@ -7,7 +7,13 @@
 // ==== STATIC HELPERS ====
 // ========================
 
-// helper -> big_decimal_mul
+/**
+ * @brief Adds a 64-bit addend to a big decimal at a given word offset.
+ *
+ * @param[in,out] result Big decimal to accumulate into.
+ * @param[in]     addend Value to add.
+ * @param[in]     shift  Starting word index (0‑based).
+ */
 static void add_to_big(s21_big_decimal* result, uint64_t addend, int shift) {
   uint64_t carry = addend;
   for (int i = shift; i < 8 && carry != 0; i++) {
@@ -17,12 +23,25 @@ static void add_to_big(s21_big_decimal* result, uint64_t addend, int shift) {
   }
 }
 
+/**
+ * @brief Returns a single bit from a big decimal.
+ *
+ * @param[in] v   Pointer to the big decimal.
+ * @param[in] idx Bit index (0‑255).
+ * @retval 0 Bit is 0.
+ * @retval 1 Bit is 1.
+ */
 static int get_big_bit(const s21_big_decimal* v, int idx) {
   int word = idx / 32;
   int bit = idx % 32;
   return ((v->bits[word] >> bit) & 1u);
 }
 
+/**
+ * @brief Shifts a big decimal left by one bit.
+ *
+ * @param[in,out] v Big decimal to shift.
+ */
 static void big_shift_left1(s21_big_decimal* v) {
   unsigned int carry = 0;
   for (int i = 0; i < 8; i++) {
@@ -32,6 +51,14 @@ static void big_shift_left1(s21_big_decimal* v) {
   }
 }
 
+/**
+ * @brief In‑place subtraction of two big decimals (a – b).
+ *
+ * @pre a >= b (result is undefined otherwise).
+ *
+ * @param[in,out] a Minuend, overwritten by the difference.
+ * @param[in]     b Subtrahend.
+ */
 static void big_sub_inplace(s21_big_decimal* a, const s21_big_decimal* b) {
   uint64_t borrow = 0;
   for (int i = 0; i < 8; i++) {
@@ -48,6 +75,12 @@ static void big_sub_inplace(s21_big_decimal* a, const s21_big_decimal* b) {
   }
 }
 
+/**
+ * @brief Sets a single bit to 1 in a big decimal.
+ *
+ * @param[in,out] v   Big decimal to modify.
+ * @param[in]     idx Bit index (0‑255).
+ */
 static void big_set_bit(s21_big_decimal* v, int idx) {
   int word = idx / 32;
   int bit = idx % 32;
@@ -58,13 +91,13 @@ static void big_set_bit(s21_big_decimal* v, int idx) {
 // ==== CORE API ====
 // ==================
 
-// helper -> big_decimal_to_decimal
 int big_decimal_has_no_overflow(s21_big_decimal* value) {
   return (value->bits[3] == 0 && value->bits[4] == 0 && value->bits[5] == 0 &&
           value->bits[6] == 0 && value->bits[7] == 0);
 }
 
-int big_decimal_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
+int big_decimal_add(s21_big_decimal* a, s21_big_decimal* b,
+                    s21_big_decimal* result) {
   uint64_t carry = 0;
   for (int i = 0; i < 8; ++i) {
     uint64_t sum = carry + (uint64_t)(unsigned int)a->bits[i] +
@@ -76,7 +109,8 @@ int big_decimal_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* res
   return (int)carry;
 }
 
-int big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result) {
+int big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b,
+                    s21_big_decimal* result) {
   int borrow = 0;
   for (int i = 0; i < 8; i++) {
     int64_t diff = (int64_t)(unsigned int)a->bits[i] -
@@ -93,7 +127,6 @@ int big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* res
   return borrow;
 }
 
-// multiplies two decimals into a 256-bit product
 void big_decimal_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result) {
   for (int i = 0; i < 8; i++) {
     result->bits[i] = 0;
@@ -130,7 +163,6 @@ int big_decimal_mul10_n_times(s21_big_decimal* value, s21_big_decimal* result,
   return 0;
 }
 
-// divides a 256-bit decimal by a 96-bit decimal
 int big_decimal_div(s21_big_decimal* a, s21_decimal* b, s21_decimal* result,
                     s21_decimal* remainder) {
   if (is_zero(b)) {
@@ -171,7 +203,6 @@ int big_decimal_div(s21_big_decimal* a, s21_decimal* b, s21_decimal* result,
   return 0;
 }
 
-// divides a 256-bit decimal by 10 in place
 int big_decimal_div10(s21_big_decimal* value) {
   uint64_t carry = 0;
   for (int i = 7; i >= 0; --i) {
@@ -184,7 +215,6 @@ int big_decimal_div10(s21_big_decimal* value) {
   return (int)carry;
 }
 
-// reduces 256-bit value to 96 bits; applies banker's round on the last dropped digit
 int big_decimal_to_decimal(s21_big_decimal* src, s21_decimal* dst) {
   int last_remainder = 0;
   int exp = 0;

@@ -4,42 +4,20 @@
 #include "../core/core.h"
 #include "../s21_decimal.h"
 
-int s21_from_int_to_decimal(int src, s21_decimal* dst) {
-  if (dst == NULL) {
-    return 1;
-  }
-
-  *dst = (s21_decimal){0};
-
-  // sign
-  int sign = src < 0 ? S21_SIGN_NEG : S21_SIGN_POS;
-  set_sign(dst, sign);
-
-  // mantissa
-  unsigned int mantissa = 0;
-  if (sign == S21_SIGN_NEG) {
-    if (src == INT_MIN) {
-      mantissa = (unsigned int)(-(src + 1)) + 1;
-    } else {
-      mantissa = (unsigned int)(-src);
-    }
-  } else {
-    mantissa = (unsigned int)src;
-  }
-  set_mantissa(dst, mantissa, 0, 0);
-
-  // exp
-  set_exp(dst, 0);
-
-  return 0;
-}
-
-static void
-parse_float_string(float abs_src, unsigned int* mantissa_val, int* scale) {
+/**
+ * @brief Parses float into mantissa and scale.
+ *
+ * Uses scientific notation with fixed precision.
+ *
+ * @param[in]  abs_src       Absolute float value
+ * @param[out] mantissa_val  Extracted mantissa
+ * @param[out] scale         Extracted scale
+ */
+static void parse_float_string(float abs_src, unsigned int* mantissa_val,
+                               int* scale) {
   char buf[64];
   snprintf(buf, sizeof(buf), "%.6e", (double)abs_src);
 
-  // parse mantissa digits, skip '.'
   *mantissa_val = 0;
   int i = 0;
   for (; buf[i] && buf[i] != 'e'; i++) {
@@ -63,29 +41,65 @@ parse_float_string(float abs_src, unsigned int* mantissa_val, int* scale) {
   }
   e *= e_sign;
 
-  // %.6e has 6 digits after decimal → 7 sig digits → scale = 6 - e
   *scale = 6 - e;
 }
 
+/**
+ * @brief Reduces scale to 28 with banker's rounding.
+ *
+ * @param[in,out] mantissa_val Mantissa to adjust
+ * @param[in,out] scale        Scale to reduce
+ */
 static void reduce_scale_to_28(unsigned int* mantissa_val, int* scale) {
   int diff = *scale - 28;
   unsigned int divisor = 1;
   for (int j = 0; j < diff; j++) {
     divisor *= 10;
   }
+
   unsigned int rem = *mantissa_val % divisor;
   *mantissa_val /= divisor;
+
   unsigned int half = divisor / 2;
   if (rem > half || (rem == half && *mantissa_val % 2 == 1)) {
     (*mantissa_val)++;
   }
+
   *scale = 28;
+}
+
+int s21_from_int_to_decimal(int src, s21_decimal* dst) {
+  if (dst == NULL) {
+    return 1;
+  }
+
+  *dst = (s21_decimal){0};
+
+  int sign = src < 0 ? S21_SIGN_NEG : S21_SIGN_POS;
+  set_sign(dst, sign);
+
+  unsigned int mantissa = 0;
+  if (sign == S21_SIGN_NEG) {
+    if (src == INT_MIN) {
+      mantissa = (unsigned int)(-(src + 1)) + 1;
+    } else {
+      mantissa = (unsigned int)(-src);
+    }
+  } else {
+    mantissa = (unsigned int)src;
+  }
+
+  set_mantissa(dst, mantissa, 0, 0);
+  set_exp(dst, 0);
+
+  return 0;
 }
 
 int s21_from_float_to_decimal(float src, s21_decimal* dst) {
   if (dst == NULL) {
     return 1;
   }
+
   *dst = (s21_decimal){0};
 
   // inf/nan check
@@ -96,6 +110,7 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {
   }
 
   if (src == 0.0f) {
+    set_sign(dst, src < 0 ? S21_SIGN_NEG : S21_SIGN_POS);
     return 0;
   }
 
@@ -110,7 +125,7 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {
 
   int sign = (int)((fb.bits >> 31) & 1);
 
-  // 7 significant digits as string → mantissa and scale
+  // 7 significant digits as string -> mantissa and scale
   unsigned int mantissa_val = 0;
   int scale = 0;
   parse_float_string(abs_src, &mantissa_val, &scale);
@@ -132,6 +147,7 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {
 
   set_exp(dst, scale);
   set_sign(dst, sign);
+
   return 0;
 }
 
@@ -182,6 +198,7 @@ int s21_from_decimal_to_float(s21_decimal src, float* dst) {
   double result = (double)(unsigned int)src.bits[0] +
                   (double)(unsigned int)src.bits[1] * pow(2.0, 32) +
                   (double)(unsigned int)src.bits[2] * pow(2.0, 64);
+
   result /= pow(10.0, get_exp(&src));
 
   // sign

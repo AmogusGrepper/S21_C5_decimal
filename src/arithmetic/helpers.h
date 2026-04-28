@@ -3,9 +3,14 @@
 
 #include "../s21_decimal.h"
 
-static inline int overflow_code(int sign) {
-  return sign ? 2 : 1;
-}
+/**
+ * @brief Returns overflow code based on sign.
+ *
+ * @param[in] sign Sign bit (0 = positive, non-zero = negative)
+ * @retval 1 Positive overflow (too large)
+ * @retval 2 Negative overflow (too small)
+ */
+static inline int overflow_code(int sign) { return sign ? 2 : 1; }
 
 /**
  * @brief Apply banker's rounding with a carry guard.

@@ -42,8 +42,8 @@ typedef struct {
  * @retval 1 Number too large or equal to infinity
  * @retval 2 Number too small or equal to negative infinity
  */
-extern int
-s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
+extern int s21_add(s21_decimal value_1, s21_decimal value_2,
+                   s21_decimal* result);
 
 /**
  * @brief Computes `value_1 - value_2`.
@@ -57,8 +57,8 @@ s21_add(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
  * @retval 1 Number too large or equal to infinity
  * @retval 2 Number too small or equal to negative infinity
  */
-extern int
-s21_sub(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
+extern int s21_sub(s21_decimal value_1, s21_decimal value_2,
+                   s21_decimal* result);
 
 /**
  * @brief Computes `value_1 * value_2`.
@@ -72,8 +72,8 @@ s21_sub(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
  * @retval 1 Number too large or equal to infinity
  * @retval 2 Number too small or equal to negative infinity
  */
-extern int
-s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
+extern int s21_mul(s21_decimal value_1, s21_decimal value_2,
+                   s21_decimal* result);
 
 /**
  * @brief Computes `value_1 / value_2`.
@@ -88,8 +88,8 @@ s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
  * @retval 2 Number too small or equal to negative infinity
  * @retval 3 Division by zero
  */
-extern int
-s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result);
+extern int s21_div(s21_decimal value_1, s21_decimal value_2,
+                   s21_decimal* result);
 
 // ==== COMPARISON OPERATORS ====
 

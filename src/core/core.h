@@ -36,6 +36,15 @@ typedef union {
 // ==== VALIDATE ====
 // ==================
 
+/**
+ * @brief Checks whether a decimal conforms to the specification.
+ *
+ * Verifies that unused bits in bits[3] are zero and the scale is within 0–28.
+ *
+ * @param[in] value Pointer to the decimal to validate.
+ * @retval 1 Valid
+ * @retval 0 Invalid
+ */
 extern int is_valid_decimal(s21_decimal* value);
 
 // ==============
@@ -155,8 +164,8 @@ extern int mantissa_sub(s21_decimal* a, s21_decimal* b, s21_decimal* result);
  * @param[out] result Result of value / 10
  * @return Remainder (0–9) of the division
  */
-extern int
-mantissa_div10(s21_decimal* value, s21_decimal* result, uint64_t initial_carry);
+extern int mantissa_div10(s21_decimal* value, s21_decimal* result,
+                          uint64_t initial_carry);
 
 /**
  * @brief Divides the mantissa of @p value by 10^n in place.
@@ -168,8 +177,8 @@ mantissa_div10(s21_decimal* value, s21_decimal* result, uint64_t initial_carry);
  * @param[in]  n      Exponent; must be >= 0
  * @return Remainder (0–9) of the last division step
  */
-extern int
-mantissa_div10_n_times(s21_decimal* value, s21_decimal* result, int n);
+extern int mantissa_div10_n_times(s21_decimal* value, s21_decimal* result,
+                                  int n);
 
 /**
  * @brief Multiplies the mantissa of @p value by 10.
@@ -190,8 +199,8 @@ extern int mantissa_mul10(s21_decimal* value, s21_decimal* result);
  * @retval 0 Success
  * @retval !=0 Overflow at some intermediate step
  */
-extern int
-mantissa_mul10_n_times(s21_decimal* value, s21_decimal* result, int n);
+extern int mantissa_mul10_n_times(s21_decimal* value, s21_decimal* result,
+                                  int n);
 
 // ==========================
 // ==== BIG DECIMAL OPS ====
@@ -205,11 +214,34 @@ mantissa_mul10_n_times(s21_decimal* value, s21_decimal* result, int n);
  */
 extern int big_decimal_has_no_overflow(s21_big_decimal* value);
 
-extern int
-big_decimal_add(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
+/**
+ * @brief Adds two big decimal numbers.
+ *
+ * Sign and scale are not handled.
+ *
+ * @param[in]  a      First addend
+ * @param[in]  b      Second addend
+ * @param[out] result Sum
+ * @retval 0 OK
+ * @retval 1 Overflow
+ */
+extern int big_decimal_add(s21_big_decimal* a, s21_big_decimal* b,
+                           s21_big_decimal* result);
 
-extern int
-big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result);
+/**
+ * @brief Subtracts one big decimal number from another.
+ *
+ * The caller must guarantee that @p a >= @p b.
+ * Sign and scale are not handled.
+ *
+ * @param[in]  a      Minuend
+ * @param[in]  b      Subtrahend
+ * @param[out] result Difference
+ * @retval 0 OK
+ * @retval 1 Error
+ */
+extern int big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b,
+                           s21_big_decimal* result);
 
 /**
  * @brief Multiplies two decimals and stores the 256-bit result.
@@ -220,9 +252,17 @@ big_decimal_sub(s21_big_decimal* a, s21_big_decimal* b, s21_big_decimal* result)
  * @param[in]  b      Second operand
  * @param[out] result 256-bit product
  */
-extern void
-big_decimal_mul(s21_decimal* a, s21_decimal* b, s21_big_decimal* result);
+extern void big_decimal_mul(s21_decimal* a, s21_decimal* b,
+                            s21_big_decimal* result);
 
+/**
+ * @brief Multiplies a 256-bit decimal by 10.
+ *
+ * @param[in]  src Source value
+ * @param[out] dst Result (may point to the same location as src)
+ * @retval 0 OK
+ * @retval 1 Overflow (carry beyond the 8th word)
+ */
 extern int big_decimal_mul10(s21_big_decimal* src, s21_big_decimal* dst);
 
 /**
