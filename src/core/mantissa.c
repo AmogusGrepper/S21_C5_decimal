@@ -2,7 +2,6 @@
 
 #include "../s21_decimal.h"
 #include "core.h"
-#include <stdio.h>
 
 void set_mantisa(s21_decimal* value, int low, int middle, int high) {
   value->bits[0] = low;

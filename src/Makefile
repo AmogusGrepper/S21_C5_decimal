@@ -39,7 +39,7 @@ endif
 LEAKER       = valgrind
 LEAKER_FLAGS = --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose
 
-.PHONY: all clean rebuild test leaks gcov_report style format
+.PHONY: all clean rebuild test leaks gcov_report style format $(LIB)
 
 all: $(LIB)
 

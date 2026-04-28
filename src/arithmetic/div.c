@@ -1,114 +1,10 @@
-// #include <stddef.h>
-
-// #include "../core/core.h"
-// #include "../s21_decimal.h"
-// #include "helpers.h"
-
-// /**
-//  * @brief Gets the next decimal digit in division and updates remainder.
-//  *
-//  * Multiplies remainder by 10, divides by divisor, returns the digit,
-//  * and updates remainder.
-//  *
-//  * @param[in,out] remainder Current remainder; updated after division.
-//  * @param[in] divisor       Divisor.
-//  * @return Next digit (0–9), or -1 on error.
-//  */
-// static int next_digit(s21_decimal* remainder, s21_decimal* divisor) {
-//   if (mantissa_mul10(remainder, remainder)) {
-//     return -1;
-//   }
-//   s21_decimal digit = {0}, new_rem = {0};
-//   s21_big_decimal big = {0};
-//   decimal_to_big(remainder, &big);
-//   big_mantissa_div(&big, divisor, &digit, &new_rem);
-//   *remainder = new_rem;
-//   return (int)digit.bits[0];
-// }
-
-// int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
-//   if (result == NULL) {
-//     return 1;
-//   }
-//   if (!is_valid_decimal(&value_1) || !is_valid_decimal(&value_2)) {
-//     return 1;
-//   }
-
-//   if (is_zero(&value_2)) {
-//     return 3;
-//   }
-//   *result = (s21_decimal){0};
-//   if (is_zero(&value_1)) {
-//     return 0;
-//   }
-
-//   // sign & scale
-//   int result_sign = get_sign(&value_1) ^ get_sign(&value_2);
-//   int result_exp = get_exp(&value_1) - get_exp(&value_2);
-
-//   // integer division
-//   s21_decimal remainder = {0};
-//   s21_big_decimal big_value_1 = {0};
-//   decimal_to_big(&value_1, &big_value_1);
-//   if (result_exp < 0) {
-//     big_decimal_mul10_n_times(&big_value_1, &big_value_1, -result_exp);
-//   }
-//   result_exp = 0;
-
-//   if (big_mantissa_div(&big_value_1, &value_2, result, &remainder) == 2) {
-//     return overflow_code(result_sign);
-//   }
-
-//   // value_1    = 7.9228162514264337593543950335
-//   // value_2    = 10
-//   // result_act = 7922816251426433759354395033.5
-//   // result_exp = 0.7922816251426433759354395034
-
-//   // fractional digits
-//   int last_digit = 0;
-//   while (!is_zero(&remainder) && result_exp < S21_MAX_SCALE) {
-//     int digit = next_digit(&remainder, &value_2);
-//     s21_decimal d = {0}, next = {0};
-//     d.bits[0] = digit;
-
-//     if (digit < 0 || mantissa_mul10(result, &next) ||
-//         mantissa_add(&next, &d, &next)) {
-//       last_digit = (digit < 0) ? 0 : digit;
-//       break;
-//     }
-
-//     *result = next;
-//     result_exp++;
-//   }
-
-//   // get rounding digit if stopped at scale limit
-//   if (last_digit == 0 && !is_zero(&remainder)) {
-//     int digit = next_digit(&remainder, &value_2);
-//     last_digit = digit < 0 ? 0 : digit;
-//   }
-
-//   if (last_digit == 5 && !is_zero(&remainder)) {
-//     last_digit = 6;
-//   }
-
-//   // bank round
-//   int err =
-//       bank_round_with_scale_guard(result, &result_exp, last_digit, result_sign);
-//   if (err) {
-//     return err;
-//   }
-
-//   set_sign(result, result_sign);
-//   set_exp(result, result_exp);
-//   return 0;
-// }
-
 #include <stddef.h>
 #include <stdint.h>
 
 #include "../core/core.h"
 #include "../s21_decimal.h"
 #include "helpers.h"
+#include <stdio.h>
 
 // Умножает big_decimal на 10 на месте
 static void big_mul10(s21_big_decimal* v) {
@@ -135,6 +31,7 @@ static int next_digit(s21_decimal* remainder, s21_decimal* divisor) {
   decimal_to_big(remainder, &big);
   big_mantissa_div(&big, divisor, &digit, &new_rem);
   *remainder = new_rem;
+  remainder->bits[3] = 0;
   return (int)digit.bits[0];
 }
 
@@ -180,6 +77,7 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
   if (big_mantissa_div(&big_value_1, &value_2, result, &remainder) == 2) {
     return overflow_code(result_sign);
   }
+  remainder.bits[3] = 0;
 
   // ---- Накопление дробных цифр ----
   // Добираем дробные цифры пока есть остаток и не достигли лимита масштаба
@@ -222,6 +120,25 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
   if (err) {
     return err;
   }
+
+  // remove trailing zeros
+  s21_decimal copy = (s21_decimal)*result;
+  set_exp(&copy, result_exp);
+  int counter = 0;
+  while (get_exp(&copy) > 0) {
+    int rem = mantissa_div10(&copy, &copy, 0);
+    if (rem != 0) {
+      break;
+    }
+    set_exp(&copy, get_exp(&copy) - 1);
+    counter++;
+  }
+
+  if (counter > 0) {
+    mantissa_div10_n_times(result, result, counter);
+  }
+  printf("counter - %d\n", counter);
+  result_exp -= counter;
 
   set_sign(result, result_sign);
   set_exp(result, result_exp);
