@@ -75,15 +75,6 @@ gcov_report: clean
 	open report/index.html
 	$(MAKE) clean
 
-# gcov_report:
-#         $(MAKE) clean
-#         $(CC) $(CFLAGS) $(GCOV_FLAGS) $(SRCS) $(TEST_STRING_SRCS) $(TEST_SSCANF_SRCS) $(TEST_SPRINTF_SRCS) $(TEST_EXTRA_SRCS) $(TEST_COMMON_SRCS) -o test_all $(TEST_LIBS)
-#         ./test_all
-#         lcov -t "gcov_report" -o gcov_report.info -c -d .
-#         genhtml -o report gcov_report.info
-#         open report/index.html
-#         $(MAKE) clean
-
 rebuild: clean all
 
 clean:
