@@ -66,12 +66,12 @@ leaks: $(TEST_OBJS) $(LIB)
 	$(LEAKER) $(LEAKER_FLAGS) ./test_check || true
 
 gcov_report: clean
-	$(CC) $(CFLAGS) $(TEST_INC) \
+	$(CC) $(CFLAGS) --coverage $(TEST_INC) \
 		$(LIB_SRCS) $(TEST_MAIN) $(TEST_SRCS) \
 		-o test_check $(CHECK_LIBS)
 	./test_check
 	lcov -t "s21_decimal" -o coverage.info -c -d .
-	genhtml -o report gcov_report.info
+	genhtml -o report coverage.info
 	open report/index.html
 	$(MAKE) clean
 

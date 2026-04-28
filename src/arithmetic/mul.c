@@ -33,14 +33,17 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
   big_decimal_mul(&value_1, &value_2, &big_result);
 
   int remainder = 0;
+  int sticky = 0;
   while (result_exp > S21_MAX_SCALE ||
          !big_decimal_has_no_overflow(&big_result)) {
+    if (remainder != 0) sticky = 1;
     remainder = big_decimal_div10(&big_result);
     --result_exp;
     if (result_exp < 0) {
       return result_sign ? 2 : 1;
     }
   }
+  if (remainder == 5 && sticky) remainder = 6;
 
   // convert
   if (big_decimal_to_decimal(&big_result, result)) {
@@ -55,6 +58,8 @@ int s21_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
   }
   set_sign(result, result_sign);
   set_exp(result, result_exp);
-
+  if (is_zero(result)) {
+    return 2;
+  }
   return 0;
 }

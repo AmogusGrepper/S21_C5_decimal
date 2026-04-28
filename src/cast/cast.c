@@ -110,13 +110,13 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {
   }
 
   if (src == 0.0f) {
-    set_sign(dst, src < 0 ? S21_SIGN_NEG : S21_SIGN_POS);
+    set_sign(dst, (fb.bits >> 31) ? S21_SIGN_NEG : S21_SIGN_POS);
     return 0;
   }
 
   // bounds check
   float abs_src = fabsf(src);
-  if (abs_src > 7.9228162514264337593543950335e28f) {
+  if (abs_src >= 7.9228162514264337593543950335e28f) {
     return 1;
   }
   if (abs_src < 1e-28f) {

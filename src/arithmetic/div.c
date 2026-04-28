@@ -21,12 +21,12 @@
  * @return Digit [0–9], or -1 on overflow (mul10 failure)
  */
 static int next_digit(s21_decimal* remainder, s21_decimal* divisor) {
-  if (mantissa_mul10(remainder, remainder)) {
+  s21_big_decimal big = {0};
+  decimal_to_big_decimal(remainder, &big);
+  if (big_decimal_mul10(&big, &big)) {
     return -1;
   }
   s21_decimal digit = {0}, new_rem = {0};
-  s21_big_decimal big = {0};
-  decimal_to_big_decimal(remainder, &big);
   big_decimal_div(&big, divisor, &digit, &new_rem);
   *remainder = new_rem;
   remainder->bits[3] = 0;
@@ -163,5 +163,8 @@ int s21_div(s21_decimal value_1, s21_decimal value_2, s21_decimal* result) {
 
   set_sign(result, result_sign);
   set_exp(result, result_exp);
+  if (is_zero(result)) {
+    return 2;
+  }
   return 0;
 }

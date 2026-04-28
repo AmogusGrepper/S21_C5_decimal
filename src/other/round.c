@@ -11,18 +11,21 @@ int s21_round(s21_decimal value, s21_decimal* result) {
   *result = value;
   int exp = get_exp(&value);
   int last_remainder = 0;
+  int sticky = 0;
 
   for (int i = 0; i < exp; i++) {
+    if (last_remainder != 0) sticky = 1;
     int rem = mantissa_div10(result, result, 0);
     last_remainder = rem;
   }
   set_exp(result, 0);
 
-  if (last_remainder >= 5) {
+  if (last_remainder == 5 && sticky) last_remainder = 6;
+  if (last_remainder > 5 ||
+      (last_remainder == 5 && ((unsigned int)result->bits[0] & 1u))) {
     s21_decimal one = (s21_decimal){0};
     set_mantissa(&one, 1, 0, 0);
-    set_sign(&one, get_sign(result));
-    s21_add(*result, one, result);
+    mantissa_add(result, &one, result);
   }
 
   return 0;
