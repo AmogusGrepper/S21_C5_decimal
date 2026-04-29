@@ -44,7 +44,6 @@ static void parse_float_string(float abs_src, unsigned long long* mantissa_val,
   *scale = 9 - e;
 }
 
-
 int s21_from_int_to_decimal(int src, s21_decimal* dst) {
   if (dst == NULL) {
     return 1;
