@@ -79,6 +79,7 @@ static int accumulate_fractional_digits(s21_decimal* result,
                                         s21_decimal* value_2, int* result_exp) {
   // collect digits
   int last_digit = 0;
+  int has_rounding_digit = 0;
   while (!is_zero(remainder) && *result_exp < S21_MAX_SCALE) {
     int digit = next_digit(remainder, value_2);
     s21_decimal d = {0}, next_r = {0};
@@ -87,8 +88,9 @@ static int accumulate_fractional_digits(s21_decimal* result,
     // result = result * 10 + digit
     if (digit < 0 || mantissa_mul10(result, &next_r) ||
         mantissa_add(&next_r, &d, &next_r)) {
-      // overflow -> keep digit for rounding
+      // overflow -> the attempted digit IS the rounding digit
       last_digit = (digit < 0) ? 0 : digit;
+      has_rounding_digit = 1;
       break;
     }
 
@@ -96,8 +98,8 @@ static int accumulate_fractional_digits(s21_decimal* result,
     (*result_exp)++;
   }
 
-  // get extra digit for rounding
-  if (last_digit == 0 && !is_zero(remainder)) {
+  // get extra digit for rounding only when the loop ended normally
+  if (!has_rounding_digit && !is_zero(remainder)) {
     int digit = next_digit(remainder, value_2);
     last_digit = (digit < 0) ? 0 : digit;
   }

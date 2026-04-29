@@ -13,10 +13,10 @@
  * @param[out] mantissa_val  Extracted mantissa
  * @param[out] scale         Extracted scale
  */
-static void parse_float_string(float abs_src, unsigned int* mantissa_val,
+static void parse_float_string(float abs_src, unsigned long long* mantissa_val,
                                int* scale) {
   char buf[64];
-  snprintf(buf, sizeof(buf), "%.6e", (double)abs_src);
+  snprintf(buf, sizeof(buf), "%.9e", (double)abs_src);
 
   *mantissa_val = 0;
   int i = 0;
@@ -24,7 +24,7 @@ static void parse_float_string(float abs_src, unsigned int* mantissa_val,
     if (buf[i] == '.') {
       continue;
     }
-    *mantissa_val = *mantissa_val * 10 + (unsigned int)(buf[i] - '0');
+    *mantissa_val = *mantissa_val * 10 + (unsigned long long)(buf[i] - '0');
   }
 
   // parse exponent
@@ -41,32 +41,9 @@ static void parse_float_string(float abs_src, unsigned int* mantissa_val,
   }
   e *= e_sign;
 
-  *scale = 6 - e;
+  *scale = 9 - e;
 }
 
-/**
- * @brief Reduces scale to 28 with banker's rounding.
- *
- * @param[in,out] mantissa_val Mantissa to adjust
- * @param[in,out] scale        Scale to reduce
- */
-static void reduce_scale_to_28(unsigned int* mantissa_val, int* scale) {
-  int diff = *scale - 28;
-  unsigned int divisor = 1;
-  for (int j = 0; j < diff; j++) {
-    divisor *= 10;
-  }
-
-  unsigned int rem = *mantissa_val % divisor;
-  *mantissa_val /= divisor;
-
-  unsigned int half = divisor / 2;
-  if (rem > half || (rem == half && *mantissa_val % 2 == 1)) {
-    (*mantissa_val)++;
-  }
-
-  *scale = 28;
-}
 
 int s21_from_int_to_decimal(int src, s21_decimal* dst) {
   if (dst == NULL) {
@@ -126,16 +103,34 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {
   int sign = (int)((fb.bits >> 31) & 1);
 
   // 7 significant digits as string -> mantissa and scale
-  unsigned int mantissa_val = 0;
+  unsigned long long mantissa_val = 0;
   int scale = 0;
   parse_float_string(abs_src, &mantissa_val, &scale);
 
-  // scale > 28: reduce by dividing mantissa with banker's rounding
-  if (scale > 28) {
-    reduce_scale_to_28(&mantissa_val, &scale);
+  // trim from 10 sig digits to 7, also reducing scale to <=28 if needed
+  {
+    int trim = 3;
+    if (scale - trim > 28) trim = scale - 28;
+
+    unsigned long long divisor = 1;
+    for (int j = 0; j < trim; j++) divisor *= 10;
+
+    unsigned long long rem = mantissa_val % divisor;
+    mantissa_val /= divisor;
+    scale -= trim;
+
+    unsigned long long half = divisor / 2;
+    if (rem > half || (rem == half && (mantissa_val & 1u))) {
+      mantissa_val++;
+    }
+    // carry: rounding caused one extra digit
+    if (mantissa_val >= 10000000u) {
+      mantissa_val /= 10;
+      scale++;
+    }
   }
 
-  set_mantissa(dst, (int)mantissa_val, 0, 0);
+  set_mantissa(dst, (unsigned int)mantissa_val, 0, 0);
 
   // scale < 0: mantissa needs to grow by 10^(-scale)
   if (scale < 0) {
