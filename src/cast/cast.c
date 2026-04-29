@@ -109,10 +109,14 @@ int s21_from_float_to_decimal(float src, s21_decimal* dst) {
   // trim from 10 sig digits to 7, also reducing scale to <=28 if needed
   {
     int trim = 3;
-    if (scale - trim > 28) trim = scale - 28;
+    if (scale - trim > 28) {
+      trim = scale - 28;
+    }
 
     unsigned long long divisor = 1;
-    for (int j = 0; j < trim; j++) divisor *= 10;
+    for (int j = 0; j < trim; j++) {
+      divisor *= 10;
+    }
 
     unsigned long long rem = mantissa_val % divisor;
     mantissa_val /= divisor;
