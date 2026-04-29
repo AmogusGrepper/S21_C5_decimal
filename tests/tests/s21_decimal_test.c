@@ -7,7 +7,7 @@
 
 int main(void) {
   int number_failed;
-  SRunner *sr;
+  SRunner* sr;
 
   sr = srunner_create(NULL);
   srunner_add_suite(sr, add_suite0());
